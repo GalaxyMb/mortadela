@@ -1035,7 +1035,7 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
     <div class="nightRow"><b>Noc 5</b><span><b>Zwisak</b> zwiesza się z dziury w suficie co 30 s – 2 min. Gdy jest, nie możesz zmienić widoku, a na tablecie masz <b>20 s</b> na wybór.</span></div>
     <div class="hfigs"><div><div class="hfig" data-fig="zwisak"></div><p class="hcap">Zwisak</p></div><div><div class="hfig" data-fig="tablet"></div><p class="hcap">Tablet</p></div></div>
     <div class="help-step"><b>Wiatrak na full</b> — przez minutę wiatrak głośniej szumi, a potwory słychać ciszej. <b>Zatnij drzwi</b> — przez 3 min drzwi trzeba szarpnąć 3 razy, a następny gość częściej przychodzi drzwiami. <b>Oddaj mięso</b> — tracisz 25% plasterków. Jeśli nic nie wybierzesz, Zwisak rozbija żarówkę i trzeba szukać bezpiecznika.</div>
-    <div class="nightRow"><b>Noc 6</b><span>Wszystko przychodzi częściej: zjadacze, ciemność i Zwisak.</span></div>
+    <div class="nightRow"><b>Noc 6</b><span>Wszystko przychodzi częściej: zjadacze, ciemność i Zwisak — a potwory słychać o 60% ciszej.</span></div>
     <h3 class="helpH">Tryb nieskończony</h3>
     <div class="help-step">Po przejściu trybu trudnego. Wszystko naraz, stała trudność (noc 7), bez rebirthu. Za każdy próg plasterków (100 mln, 300 mln, 900 mln…) dostajesz kartę i <b>15 punktów</b> do sklepu Zbyszka (albo tyle, ile brakuje do wykupienia wszystkiego).</div>
   </div>
@@ -1375,7 +1375,7 @@ function noise(dur, freq, vol, pan){
   out.connect(curBus || bus.master); src.start();
 }
 // Wiatrak na full (tablet Zwisaka) zagłusza potwory: ich dźwięki są wtedy ciszej
-const muffle = () => (typeof hak !== 'undefined' && Date.now() < hak.fanBoostUntil) ? 0.4 : 1;
+const muffle = () => ((typeof hak !== 'undefined' && Date.now() < hak.fanBoostUntil) ? 0.4 : 1) * (state.hard && !state.endless && state.night === 6 ? 0.4 : 1);   // noc 6 w trybie trudnym: potwory o 60% ciszej
 const sfx = {
   chew:   () => { if (audio()) withBus(bus.click, () => noise(.07, 700, .25)); },
   // Każdy went brzmi inaczej (na telefonie stereo często nie słychać):
