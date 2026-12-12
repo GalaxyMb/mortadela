@@ -871,7 +871,7 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
   <canvas id="miniCv" width="160" height="120"></canvas>
   <p class="miniText" id="miniText"></p>
   <div class="miniPad" id="miniPad"><span></span><button data-d="u">▲</button><span></span><button data-d="l">◄</button><button data-d="d">▼</button><button data-d="r">►</button></div>
-  <div class="actions"><button class="btn gold" id="miniNext" hidden>dalej</button><button class="btn" id="miniSkip">pomiń (bez nagrody)</button></div>
+  <div class="actions"><button class="btn gold" id="miniNext" hidden>dalej</button><button class="btn" id="miniSkip" hidden>pomiń (bez nagrody)</button></div>
   <p class="muted" style="text-align:center;margin:4px 0 0">Ruch: strzałki / WASD albo przyciski. Ukończenie: +1 punkt (w trybie trudnym +2).</p>
 </div></div>
 
@@ -964,8 +964,8 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
   <h3 class="helpH" id="h-noce">8. Noce, rebirth i karty</h3>
   <div class="help-step">Gra ma <b>6 nocy</b>. Każda ma cel: łącznie skrojone plasterki (1 mln, 3 mln, 10 mln, 30 mln, 100 mln, 300 mln). Po osiągnięciu celu możesz zrobić <b>rebirth</b> — zaczynasz następną noc od zera.</div>
   <div class="help-step">Za noc dostajesz <b>punkty</b> — każdy daje na zawsze <b>+2% produkcji</b>. Potem wybierasz <b>1 z 3 kart</b> z bonusem na stałe (pozostałe zobaczysz, ale przepadają). Swoje karty zobaczysz w pauzie → „moje karty”.</div>
-  <div class="help-step"><b>Minigierki:</b> po rebirthcie z nocy 1–5 grasz krótką 8-bitową scenkę, która odkrywa kawałek historii Mortadelona. Ruch strzałkami/WASD albo przyciskami na ekranie. Ukończenie daje <b>+1 punkt</b>. Można pominąć, ale wtedy bez nagrody.</div>
-  <div class="help-step"><b>Minigierki w trybie trudnym ☠:</b> zupełnie inne i dużo trudniejsze — gonią cię potwory, jest limit czasu, ciemność i Zwisak. Po śmierci możesz <b>spróbować jeszcze raz</b> (albo pominąć bez nagrody). W ciemności słychać bicie serca, gdy potwór jest blisko. Ukończenie daje <b>+2 punkty</b>. Przed wielkim zakończeniem podchodzisz spokojnie do stołu i siadasz naprzeciwko niego.</div>
+  <div class="help-step"><b>Minigierki:</b> po rebirthcie z nocy 1–5 grasz krótką 8-bitową scenkę, która odkrywa kawałek historii Mortadelona. Ruch strzałkami/WASD albo przyciskami na ekranie. Ukończenie daje <b>+1 punkt</b>. Nie da się ich pominąć.</div>
+  <div class="help-step"><b>Minigierki w trybie trudnym ☠:</b> zupełnie inne i dużo trudniejsze — gonią cię potwory, jest limit czasu, ciemność i Zwisak. Po śmierci możesz <b>spróbować jeszcze raz</b> — aż do skutku. W ciemności słychać bicie serca, gdy potwór jest blisko. Ukończenie daje <b>+2 punkty</b>. Przed wielkim zakończeniem podchodzisz spokojnie do stołu i siadasz naprzeciwko niego.</div>
   <div class="help-step">W pauzie → „wybierz noc” wrócisz do każdej nocy, do której doszedłeś. Zapamiętywany jest postęp tylko najdalszej nocy.</div>
 
   <h3 class="helpH" id="h-zbyszek">9. Budka u Zbyszka</h3>
@@ -3195,7 +3195,7 @@ function inCone(x, y, ox, oy){ const d = Math.hypot(x - ox, y - oy); if (d > CON
 function startMini(L, hard, after){
   mini.after = after; mini.on = true; mini.keys = {}; mini.last = 0; mini.hard = hard;
   miniLoad(L); openOverlay('ovMini');
-  $('miniSkip').hidden = false; $('miniSkip').textContent = 'pomiń (bez nagrody)';
+  $('miniSkip').hidden = true;   // minigierek nie da się pomijać
   cancelAnimationFrame(mini.raf); mini.raf = requestAnimationFrame(miniStep);
 }
 function playMini(night, after){
@@ -3405,6 +3405,7 @@ function cutCredits(){
   #devPanel.on{display:block}#devPanel h4{margin:8px 0 4px;color:#7f7;font-weight:400;border-bottom:1px solid #2a4a2a}
   #devPanel button{background:#0e1a0e;color:#bfb;border:1px solid #2a5a2a;font:13px monospace;padding:5px 7px;margin:2px;cursor:pointer}
   #devPanel button:hover{background:#1a3a1a}#devPanel input{width:110px;background:#000;color:#9f9;border:1px solid #2a5a2a;font:13px monospace}
+  #miniSkip[hidden]{display:inline-block!important}
   #devTag{position:fixed;right:8px;bottom:8px;z-index:99998;color:#3a3;font:12px monospace;pointer-events:none}`;
   document.head.appendChild(css);
   const B = (label, fn) => `<button data-dev="${label}">${label}</button>`;
