@@ -515,7 +515,7 @@ body.hats .hat{display:inline}
 #ovMini .miniModal h2{margin:0;font-size:clamp(20px,4vh,34px);text-align:center}
 #ovMini .miniModal .actions{margin:2px 0 0;justify-content:center}
 #ovMini .miniModal canvas{width:min(100%, calc((100dvh - 340px) * 4 / 3));max-width:none;flex:none;margin:2px auto}
-#ovMini .miniText{min-height:2.4em;margin:2px 0;font-size:clamp(20px,2.8vh,26px);color:#fff;text-shadow:0 0 6px #000,0 0 2px #000}
+#ovMini .miniText{min-height:2.4em;margin:2px 0;font-size:clamp(16px,2.5vh,24px);line-height:1.15;color:#fff;text-shadow:0 0 6px #000,0 0 2px #000}
 #ovMini .muted{color:#b8b2a6 !important;font-size:17px}
 @media (hover:hover) and (pointer:fine){#ovMini .miniPad{display:none}#ovMini .miniModal canvas{width:min(100%, calc((100dvh - 220px) * 4 / 3))}}
 .miniModal canvas{display:block;width:100%;max-width:480px;margin:6px auto;image-rendering:pixelated;image-rendering:crisp-edges;border:2px solid #2f2926;background:#000;aspect-ratio:4/3}
@@ -3099,23 +3099,23 @@ const MINI = [
 ];
 // Tryb trudny: zupełnie inne, dużo trudniejsze minigierki. Śmierć = koniec minigierki (bez powtórki i bez nagrody).
 const MINI_H = [
-  {win:'deliver', deliver:3, title:'1994. Dostawa', goal:'Wujek zniknął. Teraz to ty karmisz. Zanieś 3 porcje z lodówki na stół. Nie daj się złapać.',
+  {win:'deliver', deliver:3, title:'1994. Dostawa', goal:'Wujek zniknął, karmisz ty. Zanieś 3 porcje z lodówki na stół.',
    time:45, en:[[18,1,430,2500],[18,13,480,3500]],
    map:['####################','#FF......#.........#','#........#.........#','#..###...#...###...#','#..#.........#.....#','#..#....TTTT.#.....#','#.......TTTT.......#','#..###.......###...#','#....#.......#.....#','#....#...P...#.....#','#....###...###.....#','#..................#','#..####......####..#','#..................#','####################'],
    end:['Trzy talerze. Puste w kilka sekund.','Spod stołu dobiega: „za mało”.']},
-  {win:'switch', fuses:true, title:'Bez prądu', goal:'Ktoś wykręcił bezpieczniki. Znajdź 3 i wróć do skrzynki. W ciemności coś chodzi.',
+  {win:'switch', fuses:true, title:'Bez prądu', goal:'Znajdź 3 bezpieczniki i wróć do skrzynki. Coś tu chodzi.',
    time:55, dark:21, en:[[10,7,520,3000],[17,9,560,4000]],
    map:['####################','#P..#......#.....f.#','#...#.####.#.###...#','#...#....#...#.....#','#.####.#.#####.#####','#......#.....#.....#','#.######.###.#.###.#','#.f....#...#...#...#','####.#.###.#####.#.#','#....#...#.....#.#.#','#.######.#.###.#.#.#','#........#...#...#f#','#.#########.#####..#','#..........B.......#','####################'],
    end:['Światło wraca.','Na podłodze mokre ślady bosych stóp. Za dużych na człowieka.']},
-  {win:'exit', key:true, title:'Szyb. Znowu', goal:'Kratka jest zamknięta na kłódkę. Znajdź klucz. Tym razem gonią cię dwaj.',
+  {win:'exit', key:true, title:'Szyb. Znowu', goal:'Kratka na kłódkę. Znajdź klucz. Gonią cię dwaj.',
    time:0, en:[[1,4,280,900],[18,1,300,2500]],
    map:['####################','#P...#.......#.....#','#.##.#.#####.#.###.#','#.#....#...#...#...#','#.#.####.#.#####.#.#','#.#......#.......#.#','#.######.#######.#.#','#......#.....#...#.#','######.#####.#.###.#','#......#.k.#.#.....#','#.######.#.#.#####.#','#........#...#.....#','#.############.###.#','#..................X','####################'],
    end:['Kłódka puszcza.','Jeden z nich miał na sobie twoją starą bluzę.','Ci, którzy przestali karmić, zostają w szybach.']},
-  {win:'gather', title:'Zwisak', goal:'Zwisak sięga z sufitu. Zbierz 8 plasterków w ciasnych korytarzach. Gdy podłoga miga na czerwono — uciekaj stamtąd.',
+  {win:'gather', title:'Zwisak', goal:'Zbierz 8 plasterków. Gdy podłoga miga — uciekaj.',
    time:60, hazard:true, hzCount:16, hzWarn:620, hzIdle:300,
    map:['####################','#m.....#....#.....m#','#.###..#.##.#..###.#','#.#m...#..#....#...#','#.#.####..#.####.#.#','#...#.....P.....m#.#','###.#.###.#.###..#.#','#m....#...#...#....#','#.###.#.#####.#.##.#','#...#.......#...#m.#','#.#.#####.#.#.###..#','#.#.......#........#','#.#####.#####.####.#','#m.......m.........#','####################'],
    end:['Zwisak wciąga ręce do dziury.','Na suficie zostają odciski dłoni. Takich samych jak twoje.']},
-  {win:'badge', title:'Pusta plakietka', goal:'W piwnicy, wśród krzeseł, leży pusta plakietka. Znajdź ją, zanim oni znajdą ciebie. Masz latarkę — świeci tam, dokąd idziesz.',
+  {win:'badge', title:'Pusta plakietka', goal:'Znajdź pustą plakietkę wśród krzeseł. Latarka świeci tam, dokąd idziesz.',
    time:60, dark:11, cone:true, en:[[17,1,720,2500],[3,13,780,3500],[16,8,840,5000]],
    map:['####################','#P.s.....#..s....s.#','#........#.........#','#..s..s..#..s..s...#','#........#####..####','#..s...............#','#####..#..s..s.....#','#..s...#...........#','#......#..s....s...#','#..s...######..#####','#..............s...#','#..s..s..s.........#','#.......##...s..s..#','#..s....#b.....s...#','####################'],
    end:['Podnosisz plakietkę.','Ktoś już zaczął na niej pisać. Twoim charakterem pisma.','Litery: M-O-R-T…']}
