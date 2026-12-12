@@ -1514,14 +1514,16 @@ function drawVentEyes(){
   const lit = !!ghost && !ghost.lunge;   // lunge = skok na kamerę przy ataku (bez światła)
   if (view === 'door'){
     $('ventEyes').innerHTML = '';
-    $('doorEater').innerHTML = d >= 0 ? eaterSVG(150, [150, 158, 168, 182, 205][d], [0.42, 0.62, 0.85, 1.1, 1.8][d], lit, false) : '';
+    const dSc = [0.4, 0.55, 0.74, 0.98, 1.8][d], dFloor = [204, 222, 242, 268, 330][d];   // na podłodze, nie w powietrzu
+    $('doorEater').innerHTML = d >= 0 ? eaterSVG(150, dFloor - 80 * dSc, dSc, lit, false) : '';
     $('doorFeet').setAttribute('opacity', ev.door >= 2 ? 1 : 0);
     return;
   }
   $('doorEater').innerHTML = '';
   if (d < 0){ $('ventEyes').innerHTML = ''; return; }
   const jx = lit ? 0 : (Math.random()*4 - 2);
-  $('ventEyes').innerHTML = eaterSVG(150 + jx, [152, 160, 172, 192, 215][d], [0.3, 0.5, 0.78, 1.15, 2.1][d], lit, d >= 3);
+  const vSc = [0.36, 0.5, 0.68, 0.9, 2.1][d], vFloor = [202, 218, 240, 266, 330][d];   // dno szybu na danej głębokości
+  $('ventEyes').innerHTML = eaterSVG(150 + jx, vFloor - 80 * vSc, vSc, lit, d >= 3);
 }
 
 let lastStage = -1;
