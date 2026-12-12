@@ -3219,6 +3219,14 @@ function cutClone(id){   // kopia prawdziwej grafiki gry + dostęp do jej częś
   const dark = get('darkLayer'); if (dark) dark.setAttribute('opacity', '0');
   return {svg: c, get};
 }
+function cutCalm(R){   // w cutscenkach twarz bez śladów głodu (bez żyłek, zębów i zapadniętych oczu)
+  for (const id of ['hollow','veins','teeth']){ const e = R.get(id); if (e) e.setAttribute('opacity', '0'); }
+  const e3 = R.get('eye3'); if (e3) e3.style.opacity = 0;
+  const m = R.get('mouth'); if (m){ m.setAttribute('x', '138'); m.setAttribute('y', '126'); m.setAttribute('width', '24'); m.setAttribute('height', '4'); }
+  for (const id of ['p1','p2']){ const q = R.get(id); if (q){ q.setAttribute('fill', '#fff'); q.setAttribute('r', '2.2'); q.removeAttribute('filter'); } }
+  for (const id of ['s1','s2']){ const q = R.get(id); if (q){ q.setAttribute('rx', '9'); q.setAttribute('ry', '11'); } }
+  const h = R.get('head'); if (h) h.style.transform = '';
+}
 function cutShow(svg){ const st = $('cutStage'); st.innerHTML = ''; st.className = 'cutStage'; if (svg) st.appendChild(svg); }
 function cutText(t, cls){ const el = $('cutText'); el.className = 'cutText' + (cls ? ' ' + cls : ''); el.textContent = ''; let i = 0;
   clearInterval(cut.typer); cut.typer = setInterval(() => { el.textContent = t.slice(0, ++i); if (i % 3 === 0) tone(900 + Math.random()*200, .02, .03); if (i >= t.length) clearInterval(cut.typer); }, 38); }
@@ -3240,11 +3248,12 @@ function cutEnd(){
 $('cutSkip').addEventListener('click', cutEnd);
 
 function cutNormal(after){
+  state.hunger = Math.min(state.hunger, 25); if (typeof drawFace === 'function') drawFace();   // spokojna, zdrowa twarz w cutscence
   let R = null;
   runCut([
     [300,  () => { cutClock('5:59'); }],
     [1800, () => { cutClock('6:00'); chime(); }],
-    [2600, () => { cutClock(''); R = cutClone('room'); cutShow(R.svg); $('cutStage').classList.add('dawn'); cutText('Za oknem robi się szaro.'); }],
+    [2600, () => { cutClock(''); R = cutClone('room'); cutCalm(R); cutShow(R.svg); $('cutStage').classList.add('dawn'); cutText('Za oknem robi się szaro.'); }],
     [3200, () => { cutText('Mortadelon odkłada widelec. Jest najedzony.'); const h = R.get('head'); if (h) h.style.transform = 'rotate(-8deg) translateY(6px)'; }],
     [3000, () => { for (const id of ['p1','p2']){ const p = R.get(id); if (p) p.setAttribute('opacity', '0'); } for (const id of ['s1','s2']){ const s = R.get(id); if (s) s.setAttribute('ry', '1.5'); } cutText('Zasypia.'); }],
     [2800, () => { cutText('Przeżyłeś sześć nocy.', 'gold'); }],
@@ -3254,13 +3263,14 @@ function cutNormal(after){
   ], after);
 }
 function cutHard(after){
+  state.hunger = Math.min(state.hunger, 25); if (typeof drawFace === 'function') drawFace();   // spokojna, zdrowa twarz w cutscence
   let R = null, V = null, P = null;
   runCut([
     [300,  () => { cutClock('5:59'); }],
     [1600, () => { $('cutClock').classList.add('glitch'); cutClock('5:59'); noise(.6, 3000, .15); }],
     [1600, () => { $('cutClock').classList.remove('glitch'); cutClock('6:00'); chime(); }],
     [2600, () => { cutClock(''); V = cutClone('vent'); const e = V.get('ventEyes'); if (e) e.innerHTML = eaterSVG(110, 175, 0.75, true, false) + eaterSVG(195, 168, 0.6, true, false); cutShow(V.svg); $('cutStage').classList.add('zoomout'); cutText('Szyby cichną. Zjadacze wracają tam, skąd przyszli.'); for (let i = 0; i < 4; i++) setTimeout(() => sfx.scratch(i % 2 ? 'left' : 'right'), i * 700); }],
-    [3600, () => { R = cutClone('room'); const h = R.get('hak'); if (h){ h.style.transition = 'none'; h.setAttribute('opacity', '1'); } cutStandPrep(R); cutShow(R.svg); cutText('Zwisak wisi nad stołem. Ostatni raz.'); }],
+    [3600, () => { R = cutClone('room'); cutCalm(R); const h = R.get('hak'); if (h){ h.style.transition = 'none'; h.setAttribute('opacity', '1'); } cutStandPrep(R); cutShow(R.svg); cutText('Zwisak wisi nad stołem. Ostatni raz.'); }],
     [2800, () => { const h = R.get('hak'); if (h){ h.style.transition = 'transform 2s ease-in, opacity 2s'; h.style.transform = 'translateY(-240px)'; } noise(1.2, 400, .2); cutText('Coś wciąga go w górę, w ciemność.'); }],
     [3000, () => { cutText('Zostajecie sami. Ty i on.'); }],
     [2800, () => { cutStand(R); cutText('Krzesło zgrzyta o podłogę.'); }],
@@ -3276,7 +3286,10 @@ function cutHard(after){
     [3200, () => { cutText('Siadasz.'); noise(.4, 180, .2); $('cutStage').classList.add('blackout'); }],
     // PIERWSZA OSOBA: patrzysz jego oczami
     [1600, () => { P = cutPOV(); $('cutStage').classList.remove('blackout'); cutShow(P.svg); cutText('Patrzysz w dół, na swoje dłonie.'); }],
-    [3200, () => { cutText('Są szare. I ciężkie. I twoje.'); tone(55, 2.5, .3, 45); P.hands.forEach(h => h.style.transform = 'translateY(-3px)'); }],
+    [3000, () => { cutText('Podnosisz je przed oczy.'); P.hands.forEach(h => h.style.transform = h.dataset.side === 'l' ? 'translate(6px,-66px) rotate(8deg)' : 'translate(-6px,-66px) rotate(-8deg)'); }],
+    [2200, () => { cutText('Są szare. I ciężkie. I twoje.'); tone(55, 2.5, .3, 45); P.hands.forEach(h => h.style.transform = h.dataset.side === 'l' ? 'translate(12px,-80px) rotate(15deg) scale(1.08)' : 'translate(-12px,-80px) rotate(-15deg) scale(1.08)'); }],
+    [1600, () => { P.hands.forEach(h => h.style.transform = h.dataset.side === 'l' ? 'translate(2px,-72px) rotate(3deg) scale(1.04)' : 'translate(-2px,-72px) rotate(-3deg) scale(1.04)'); }],
+    [1600, () => { P.hands.forEach(h => h.style.transform = 'none'); }],
     [3400, () => { P.view.style.transform = 'translateY(-38%)'; cutText('Na piersi masz plakietkę.'); }],
     [3200, () => { cutText('CZEŚĆ, JESTEM MORTADELON.', 'red big'); noise(.6, 700, .3); }],
     [3400, () => { P.view.style.transform = 'none'; cutText('Zawsze tu siedziałeś. Zawsze byłeś głodny.'); }],
@@ -3322,13 +3335,22 @@ function cutPOV(){
     <g class="povKid" style="opacity:0;transform:translate(10px,10px) scale(.8);transform-origin:132px 168px;transition:opacity 1.5s, transform 3s ease-out">
       <circle cx="132" cy="112" r="9" fill="#0a0808"/><path d="M120 168 L122 124 Q132 118 142 124 L144 168Z" fill="#0a0808"/>
       <ellipse cx="132" cy="132" rx="16" ry="4" fill="#d8d2c4"/><ellipse cx="128" cy="130" rx="5" ry="2" fill="#e6a0a4"/><ellipse cx="137" cy="131" rx="5" ry="2" fill="#e6a0a4"/></g>
+    <g class="povChair"><rect x="122" y="138" width="56" height="10" rx="2" fill="#4a3a2a"/><rect x="126" y="146" width="6" height="46" fill="#3a2c20"/><rect x="168" y="146" width="6" height="46" fill="#3a2c20"/><rect x="126" y="158" width="48" height="5" fill="#3a2c20"/></g>
     <rect x="0" y="190" width="300" height="270" fill="#3a2a1e"/><rect x="0" y="190" width="300" height="6" fill="#5a4330"/>
     <ellipse cx="150" cy="236" rx="62" ry="18" fill="#cfcabd"/><ellipse cx="150" cy="234" rx="48" ry="12" fill="#e8e3d6"/>
     <ellipse cx="150" cy="234" rx="15" ry="7" fill="#e6a0a4" stroke="#b9767a"/>
-    <g class="povHand" style="transition:transform 2s"><path d="M10 300 Q20 250 54 240 Q78 236 92 246 Q96 262 80 270 Q60 280 46 300Z" fill="#8a8872"/>
-      <path d="M58 241 q4 -10 10 -1 M70 239 q5 -10 10 0 M82 242 q5 -8 9 2" fill="none" stroke="#6d6c5a" stroke-width="2"/></g>
-    <g class="povHand" style="transition:transform 2s"><path d="M290 300 Q280 250 246 240 Q222 236 208 246 Q204 262 220 270 Q240 280 254 300Z" fill="#8a8872"/>
-      <path d="M242 241 q-4 -10 -10 -1 M230 239 q-5 -10 -10 0 M218 242 q-5 -8 -9 2" fill="none" stroke="#6d6c5a" stroke-width="2"/></g>
+    <g class="povHand" data-side="l" style="transition:transform 1.8s ease-in-out;transform-origin:20px 320px">
+      <path d="M-30 330 Q10 290 52 262" fill="none" stroke="#2b2a26" stroke-width="34" stroke-linecap="round"/>
+      <path d="M-30 330 Q10 290 52 262" fill="none" stroke="#3a3832" stroke-width="2" stroke-dasharray="3 9"/>
+      <path d="M30 276 Q44 258 62 252" fill="none" stroke="#6d6c5a" stroke-width="18" stroke-linecap="round"/>
+      <path d="M40 262 Q46 246 66 240 Q84 236 96 246 Q100 260 84 268 Q66 278 50 280Z" fill="#8a8872"/>
+      <path d="M62 241 q4 -10 10 -1 M74 239 q5 -10 10 0 M86 243 q5 -8 9 2" fill="none" stroke="#6d6c5a" stroke-width="2"/></g>
+    <g class="povHand" data-side="r" style="transition:transform 1.8s ease-in-out;transform-origin:280px 320px">
+      <path d="M330 330 Q290 290 248 262" fill="none" stroke="#2b2a26" stroke-width="34" stroke-linecap="round"/>
+      <path d="M330 330 Q290 290 248 262" fill="none" stroke="#3a3832" stroke-width="2" stroke-dasharray="3 9"/>
+      <path d="M270 276 Q256 258 238 252" fill="none" stroke="#6d6c5a" stroke-width="18" stroke-linecap="round"/>
+      <path d="M260 262 Q254 246 234 240 Q216 236 204 246 Q200 260 216 268 Q234 278 250 280Z" fill="#8a8872"/>
+      <path d="M238 241 q-4 -10 -10 -1 M226 239 q-5 -10 -10 0 M214 243 q-5 -8 -9 2" fill="none" stroke="#6d6c5a" stroke-width="2"/></g>
     <path d="M60 330 Q150 300 240 330 L260 460 L40 460Z" fill="#2b2a26"/>
     <g transform="rotate(-4 176 360)"><rect x="140" y="340" width="76" height="34" rx="3" fill="#e9e4d6" stroke="#8a857a"/>
       <rect x="140" y="340" width="76" height="11" rx="3" fill="#a3171b"/>
