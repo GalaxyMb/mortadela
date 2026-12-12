@@ -559,6 +559,7 @@ body.hats .hat{display:inline}
 .mBody{transform-origin:150px 230px;animation:mBreath 4.2s ease-in-out infinite}
 .cLamp{animation:cLamp 5s steps(1) infinite}
 @keyframes cLamp{0%,100%{opacity:1}61%{opacity:.25}62%{opacity:1}64%{opacity:.4}65%{opacity:1}}
+.scene.bulbDip .light{opacity:.55;transition:none}
 .hakSway{transform-origin:150px 4px;animation:hakSway 3.6s ease-in-out infinite}
 @keyframes hakSway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
 @keyframes mBreath{50%{transform:scaleY(1.018) scaleX(1.006)}}
@@ -2114,23 +2115,34 @@ function startAmbient(){
   const hum = a.createOscillator(); hum.type = 'sawtooth'; hum.frequency.value = 100;
   const hhp = a.createBiquadFilter(); hhp.type = 'highpass'; hhp.frequency.value = 180;
   const hlp = a.createBiquadFilter(); hlp.type = 'lowpass'; hlp.frequency.value = 2600;
-  const hg = a.createGain(); hg.gain.value = .13; hum.connect(hhp).connect(hlp).connect(hg).connect(bulb); hum.start();
+  const hg = a.createGain(); hg.gain.value = .06; hum.connect(hhp).connect(hlp).connect(hg).connect(bulb); hum.start();
   const hum2 = a.createOscillator(); hum2.type = 'square'; hum2.frequency.value = 100.35;   // minimalnie rozstrojone = falujące dudnienie
   const hbp = a.createBiquadFilter(); hbp.type = 'bandpass'; hbp.frequency.value = 850; hbp.Q.value = 1;
-  const hg2 = a.createGain(); hg2.gain.value = .05; hum2.connect(hbp).connect(hg2).connect(bulb); hum2.start();
+  const hg2 = a.createGain(); hg2.gain.value = .022; hum2.connect(hbp).connect(hg2).connect(bulb); hum2.start();
   const nb = a.createBuffer(1, a.sampleRate * 2, a.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random()*2 - 1;
   const ns = a.createBufferSource(); ns.buffer = nb; ns.loop = true;
   const nbp = a.createBiquadFilter(); nbp.type = 'bandpass'; nbp.frequency.value = 4200; nbp.Q.value = .8;
-  const ng = a.createGain(); ng.gain.value = .02; ns.connect(nbp).connect(ng).connect(bulb); ns.start();
-  const am = a.createOscillator(), amg = a.createGain(); am.frequency.value = 100; amg.gain.value = .016; am.connect(amg).connect(ng.gain); am.start();   // syczenie pulsuje w rytm prądu
-  const wh = a.createOscillator(); wh.frequency.value = 9600; const whg = a.createGain(); whg.gain.value = .005; wh.connect(whg).connect(bulb); wh.start();   // cienki pisk statecznika
-  const wob = a.createOscillator(), wg = a.createGain(); wob.frequency.value = .35; wg.gain.value = .03; wob.connect(wg).connect(hg.gain); wob.start();
+  const ng = a.createGain(); ng.gain.value = .01; ns.connect(nbp).connect(ng).connect(bulb); ns.start();
+  const am = a.createOscillator(), amg = a.createGain(); am.frequency.value = 100; amg.gain.value = .008; am.connect(amg).connect(ng.gain); am.start();   // syczenie pulsuje w rytm prądu
+  const wh = a.createOscillator(); wh.frequency.value = 9600; const whg = a.createGain(); whg.gain.value = .0025; wh.connect(whg).connect(bulb); wh.start();   // cienki pisk statecznika
+  const wob = a.createOscillator(), wg = a.createGain(); wob.frequency.value = .35; wg.gain.value = .012; wob.connect(wg).connect(hg.gain); wob.start();
   amb = {master, target:-1, fan: fanGain, fanTarget:-1, blade, puff, bulb, bulbTarget:-1};
 }
-setInterval(() => {   // żarówka czasem trzeszczy
-  if (!amb || state.muted || isPaused() || blackout.on || Math.random() > .18) return;
-  withBus(bus.amb, () => { noise(.025, 5200, .09); if (Math.random() < .4) setTimeout(() => noise(.02, 6400, .07), 60); });
-}, 1500);
+// Żarówka żyje: głośność ciągle lekko pływa, czasem na chwilę przygasa, a statecznik pstryka seriami
+function bulbOn(){ return amb && amb.bulbTarget === 1 && !state.muted && !isPaused() && !blackout.on; }
+function bulbTick(){ withBus(bus.amb, () => noise(.006, 2400 + Math.random()*1800, .05 + Math.random()*.04)); }
+(function bulbLife(){
+  if (bulbOn()){
+    const r = Math.random(), g = amb.bulb.gain, t = ac.currentTime;
+    if (r < .08){   // przygaśnięcie: dźwięk i światło na moment słabną, pstryk
+      g.setTargetAtTime(.25, t, .01); g.setTargetAtTime(1, t + .07 + Math.random()*.08, .03);
+      bulbTick(); const sc = document.getElementById('scene'); sc && sc.classList.add('bulbDip'); setTimeout(() => sc && sc.classList.remove('bulbDip'), 90);
+    } else if (r < .3){   // seria pstryknięć
+      const n = 2 + Math.floor(Math.random()*4); for (let i = 0; i < n; i++) setTimeout(bulbTick, i * (40 + Math.random()*90));
+    } else g.setTargetAtTime(.55 + Math.random()*.45, t, .25);   // spokojne falowanie głośności
+  }
+  setTimeout(bulbLife, 250 + Math.random()*900);
+})();
 function ambientLevel(){
   if (!amb || !ac) return;
   const now = Date.now();
@@ -2140,7 +2152,7 @@ function ambientLevel(){
   if (ev.active || (state.total >= 300 && nextEventAt - now < 4000)) target = 0;
   if (target !== amb.target){ amb.target = target; amb.master.gain.setTargetAtTime(target, ac.currentTime, target ? 1.2 : .5); }
   const bT = state.muted || isPaused() || blackout.on ? 0 : 1;   // żarówka milknie tylko, gdy zgaśnie światło
-  if (bT !== amb.bulbTarget){ amb.bulbTarget = bT; amb.bulb.gain.setTargetAtTime(bT, ac.currentTime, bT ? .15 : .03); }
+  if (bT !== amb.bulbTarget){ amb.bulbTarget = bT; amb.bulb.gain.setTargetAtTime(bT * .8, ac.currentTime, bT ? .15 : .03); }
   // wiatrak: tylko tryb trudny; staje, gdy gaśnie prąd (wtedy słychać lepiej, ale nic nie widać)
   const fanT = fanOn() && !state.muted && !isPaused() && !blackout.on ? (Date.now() < hak.fanBoostUntil ? 2.6 : 1) : 0;   // tablet: wiatrak na full
   if (fanT !== amb.fanTarget){
