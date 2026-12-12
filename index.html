@@ -501,6 +501,8 @@ body.hats .hat{display:inline}
 .miniText{min-height:2.6em;text-align:center;font-size:20px;color:var(--ink);margin:4px 0}
 .miniPad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:4px 0}
 .miniPad button{height:48px;background:#141211;border:1px solid #2f2926;color:var(--ink);font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none}
+.miniPad{touch-action:none;user-select:none;-webkit-user-select:none}
+.miniPad button.on{background:#2a2516;border-color:var(--gold);color:var(--gold)}
 .overlay.cutOverlay{background:#000;align-items:center;justify-content:center;z-index:9000}
 .cutWrap{width:min(92vw,560px);display:flex;flex-direction:column;align-items:center;gap:10px}
 .cutStage{width:min(92vw,62vh,560px);aspect-ratio:1;position:relative;overflow:hidden;transition:transform 3s ease-in,filter 1.5s,opacity .3s}
@@ -3350,11 +3352,23 @@ $('miniSkip').addEventListener('click', () => miniClose(false));
 const MKEY = {ArrowLeft:'l', a:'l', A:'l', ArrowRight:'r', d:'r', D:'r', ArrowUp:'u', w:'u', W:'u', ArrowDown:'d', s:'d', S:'d'};
 document.addEventListener('keydown', e => { if (mini.on && MKEY[e.key]){ mini.keys[MKEY[e.key]] = true; e.preventDefault(); } });
 document.addEventListener('keyup', e => { if (MKEY[e.key]) mini.keys[MKEY[e.key]] = false; });
-document.querySelectorAll('#miniPad [data-d]').forEach(b => {
-  const d = b.dataset.d;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); mini.keys[d] = true; });
-  for (const ev2 of ['pointerup','pointerleave','pointercancel']) b.addEventListener(ev2, () => { mini.keys[d] = false; });
-});
+// Krzyżak jak joystick: przytrzymaj palec i przesuwaj go po strzałkach — kierunek zmienia się bez odrywania palca
+(() => {
+  const pad = $('miniPad'); let pid = null;
+  const setDir = d => { mini.keys.u = d === 'u'; mini.keys.d = d === 'd'; mini.keys.l = d === 'l'; mini.keys.r = d === 'r';
+    pad.querySelectorAll('[data-d]').forEach(b => b.classList.toggle('on', b.dataset.d === d)); };
+  const dirAt = (x, y) => {
+    const el = document.elementFromPoint(x, y), b = el && el.closest && el.closest('#miniPad [data-d]');
+    if (b) return b.dataset.d;
+    // poza przyciskami: kierunek od środka krzyżaka (środek = nad przyciskiem „w dół”)
+    const c = pad.querySelector('[data-d="d"]').getBoundingClientRect(), cx = c.left + c.width/2, cy = c.top - 3;
+    const dx = x - cx, dy = y - cy; if (Math.hypot(dx, dy) < 14) return null;
+    return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u');
+  };
+  pad.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; try { pad.setPointerCapture(pid); } catch(_){} setDir(dirAt(e.clientX, e.clientY)); });
+  pad.addEventListener('pointermove', e => { if (e.pointerId !== pid) return; e.preventDefault(); setDir(dirAt(e.clientX, e.clientY)); });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(t, e => { if (e.pointerId !== pid) return; pid = null; setDir(null); });
+})();
 
 // ===== 18e. CUTSCENKI ZAKOŃCZEŃ =====
 // Noc 6 w zwykłym trybie: krótka scena świtu. Noc 6 w trybie trudnym: wielkie zakończenie całej gry z napisami końcowymi.
