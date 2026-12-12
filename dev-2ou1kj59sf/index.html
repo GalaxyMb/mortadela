@@ -487,6 +487,7 @@ body.hats .hat{display:inline}
 .cutStage.zoomout{transform:scale(.9);filter:brightness(.8)}
 .cutStage svg{transition:transform 3s ease-in}
 .cutStage.approach svg{transform:scale(1.9) translateY(14%)}
+.cutStage.badge svg{transform:scale(3.2) translate(-9%,-14%)}
 .cutStage.shake{animation:cutShake .08s infinite}
 @keyframes cutShake{0%{translate:0 0}25%{translate:6px -4px}50%{translate:-5px 5px}75%{translate:4px 3px}}
 .cutStage.whiteout{filter:brightness(6);opacity:0;transition:filter 1.2s,opacity 1.6s}
@@ -956,7 +957,7 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
   <div class="help-step">Gra ma <b>6 nocy</b>. Każda ma cel: łącznie skrojone plasterki (1 mln, 3 mln, 10 mln, 30 mln, 100 mln, 300 mln). Po osiągnięciu celu możesz zrobić <b>rebirth</b> — zaczynasz następną noc od zera.</div>
   <div class="help-step">Za noc dostajesz <b>punkty</b> — każdy daje na zawsze <b>+2% produkcji</b>. Potem wybierasz <b>1 z 3 kart</b> z bonusem na stałe (pozostałe zobaczysz, ale przepadają). Swoje karty zobaczysz w pauzie → „moje karty”.</div>
   <div class="help-step"><b>Minigierki:</b> po rebirthcie z nocy 1–5 grasz krótką 8-bitową scenkę, która odkrywa kawałek historii Mortadelona. Ruch strzałkami/WASD albo przyciskami na ekranie. Ukończenie daje <b>+1 punkt</b>. Można pominąć, ale wtedy bez nagrody.</div>
-  <div class="help-step"><b>Minigierki w trybie trudnym ☠:</b> to samo, ale trudniej — można <b>zginąć</b>. Gonią cię potwory, jest limit czasu, w piwnicy widzisz mniej, a przy stole możesz się ruszać tylko, gdy Mortadelon ma zamknięte oczy (miganie oczu = zaraz otworzy). Po śmierci próbujesz od nowa. Ukończenie daje <b>+2 punkty</b>.</div>
+  <div class="help-step"><b>Minigierki w trybie trudnym ☠:</b> zupełnie inne i dużo trudniejsze — gonią cię potwory, jest limit czasu, ciemność i Zwisak. <b>Śmierć kończy minigierkę</b> — nie da się jej powtórzyć i nie dostajesz nagrody. Ukończenie daje <b>+2 punkty</b>. Przed wielkim zakończeniem czeka cię jeszcze jedna: stół, przy którym ruszasz się tylko, gdy on ma zamknięte oczy.</div>
   <div class="help-step">W pauzie → „wybierz noc” wrócisz do każdej nocy, do której doszedłeś. Zapamiętywany jest postęp tylko najdalszej nocy.</div>
 
   <h3 class="helpH" id="h-zbyszek">9. Budka u Zbyszka</h3>
@@ -1028,7 +1029,8 @@ const ITEMS = [
   {id:'fabryka',   name:'Fabryka nocą',           base:3000000,  perSec:24000, desc:'światła w oknach, nikt nie wychodzi'},
   {id:'rzeznik',   name:'Rzeźnik bez twarzy',     base:20000000, perSec:90000, desc:'on już nie śpi'},
   {id:'kult',      name:'Kult Mortadeli',         base:150000000, perSec:450000, desc:'śpiewają w piwnicy'},
-  {id:'dlonie',    name:'Sto dłoni',              base:40000000, perClick:15000, desc:'wszystkie są twoje'}
+  {id:'dlonie',    name:'Sto dłoni',              base:40000000, perClick:15000, desc:'wszystkie są twoje'},
+  {id:'widelec',   name:'Jego widelec',           base:350000000, perClick:120000, desc:'jeszcze ciepły. pasuje do twojej ręki.'}
 ];
 
 const ACHIEVEMENTS = [
@@ -2172,7 +2174,8 @@ function doPrestige(){
   if (survived >= 6 && !state.endless){
     state.finished = true; state.hardUnlocked = true;
     if (state.hard) state.endlessUnlocked = true;   // ukończony tryb trudny = tryb nieskończony
-    (state.hard ? cutHard : cutNormal)(showEnding);   // najpierw cutscenka, potem ekran końca
+    if (state.hard) playMiniFinal(() => cutHard(showEnding));   // tryb trudny: stół, potem wielkie zakończenie
+    else cutNormal(showEnding);
   } else { state.night++; playMini(survived, () => showCards(survived)); }   // najpierw minigierka, potem karty
   const mk = modeKey();
   state.maxNights[mk] = Math.max(state.maxNights[mk] || 1, Math.min(state.night, state.endless ? 1e9 : 6));
@@ -2906,53 +2909,71 @@ document.querySelectorAll('#ovHelp [data-go]').forEach(b => b.addEventListener('
 // ===== 18d. MINIGIERKI PO NOCY (w stylu FNAF: krótkie 8-bitowe scenki z historią) =====
 // Po rebirthcie z nocy 1–5 grasz krótką scenkę. Ukończenie daje +1 punkt (sklep Zbyszka i +2% produkcji). Można pominąć bez nagrody.
 const MINI = [
-  {title:'1987. Sklep mięsny „U Mietka”', goal:'Weź mortadelę z lodówki i zanieś ją panu Mietkowi.',
+  {win:'carry', title:'1987. Sklep mięsny „U Mietka”', goal:'Pomagasz wujkowi Mietkowi w sklepie. Weź mortadelę z lodówki i zanieś mu ją.',
    map:['####################','#LLL...............#','#.m................#','#..................#','#..................#','#....##########....#','#....#........#....#','#....#..CCCC..#....#','#.........M........#','#..................#','#..................#','#..................#','#........P.........#','#..................#','####################'],
-   end:['Pan Mietek: „dziękuję, mały”.','Pan Mietek: „on jest w piwnicy. on jest zawsze głodny”.','Pan Mietek uśmiecha się za szeroko.']},
-  {title:'Kuchnia. Ta sama noc', goal:'Pozbieraj 5 plasterków z podłogi i połóż je na stole.',
+   end:['Wujek Mietek: „dobry chłopak”.','„Od dziś to ty będziesz go karmił. Codziennie. Nie zapomnij ani razu”.','„Kogo, wujku?” Wujek patrzy w podłogę. Pod sklepem coś cicho stuka.']},
+  {win:'collect', title:'Mieszkanie nad sklepem. Noc', goal:'Wujek kazał zostawiać na noc pełny talerz. Pozbieraj 5 plasterków i połóż je na stole.',
    map:['####################','#....m.......#.....#','#............#..m..#','#..####......#.....#','#..#..............m#','#..#.....TTTT......#','#........TTTT......#','#..m...............#','#.........####.....#','#............#.....#','#.....P......#..m..#','#............#.....#','#..................#','#..................#','####################'],
-   end:['Kładziesz ostatni plasterek.','Światło gaśnie.','Ktoś przy stole szepcze: „jeszcze”.']},
-  {title:'Szyb wentylacyjny', goal:'Przeczołgaj się do kratki wyjściowej. Nie daj się złapać.',
-   map:['####################','#P...#.......#.....#','#.##.#.#####.#.###.#','#.#....#...#...#...#','#.#.####.#.#####.#.#','#E#......#.......#.#','#.######.#######.#.#','#......#.....#...#.#','######.#####.#.###.#','#......#...#.#.....#','#.######.#.#.#####.#','#........#...#.....#','#.############.###.#','#..................X','####################'],
-   end:['Wypadasz przez kratkę.','Za tobą w szybie coś drapie.','Teraz już wiesz, kto chodzi wentylacją.']},
-  {title:'Piwnica', goal:'Znajdź w ciemności skrzynkę z prądem.',
+   end:['Kładziesz ostatni plasterek.','Światło gaśnie.','Ktoś przy stole szepcze: „jeszcze”.','Rano talerz jest pusty i wylizany. Wujek mówi tylko: „grzeczny”.']},
+  {win:'exit', title:'Szyb wentylacyjny', goal:'Spóźniłeś się z talerzem. Drzwi kuchni ktoś zamknął od środka. Przeczołgaj się szybem do kratki.',
+   map:['####################','#P...#.......#.....#','#.##.#.#####.#.###.#','#.#....#...#...#...#','#.#.####.#.#####.#.#','#.#......#.......#.#','#.######.#######.#.#','#......#.....#...#.#','######.#####.#.###.#','#......#...#.#.....#','#.######.#.#.#####.#','#........#...#.....#','#.############.###.#','#..................X','####################'],
+   end:['Wypadasz przez kratkę do piwnicy.','Na blasze ktoś wydrapał imiona. Dziesiątki imion, jedno pod drugim.','Ostatnie jest twoje. Jeszcze niedokończone.']},
+  {win:'switch', title:'Piwnica', goal:'Jesteś w piwnicy pod sklepem. Znajdź w ciemności skrzynkę z prądem.',
    map:['####################','#P.......#.........#','#........#....s....#','#..s.....#.........#','#........#####..####','#..................#','#####..#...........#','#......#....s......#','#......#...........#','#..s...######..#####','#..................#','#........s.........#','#.......##.........#','#.......#B.........#','####################'],
-   end:['Prąd wraca.','Na ścianie ktoś napisał: KARM GO. ZAWSZE.','Krzeseł jest więcej niż ludzi w tym domu.']},
-  {title:'Stół', goal:'Usiądź przy stole.',
+   end:['Prąd wraca. Na ścianie: KARM GO. ZAWSZE.','Pod ścianą stoją krzesła. Na każdym wisi plakietka „CZEŚĆ, JESTEM…”.','Imiona są skreślone. Jedna plakietka jest pusta. Czeka.']},
+  {win:'sit', title:'Stół. Ostatnia noc przed świtem', goal:'On cię woła. Usiądź naprzeciwko niego.',
    map:['####################','#..................#','#..................#','#..................#','#.......TTTT.......#','#......STTTTO......#','#.......TTTT.......#','#..................#','#..................#','#..................#','#..................#','#..................#','#.........P........#','#..................#','####################'],
-   end:['Siadasz.','Talerz przed tobą jest pusty.','Ktoś po drugiej stronie stołu podaje ci plasterek.','To ty siedzisz przy stole.']}
+   end:['Siadasz naprzeciwko niego.','Spod imienia na jego plakietce prześwituje stare, zamalowane: MIETEK.','Przesuwa w twoją stronę pusty talerz.','„Jutro… twoja kolej”.']}
 ];
-const mini = {on:false, lv:null, n:0, map:[], px:0, py:0, keys:{}, got:0, need:0, carry:false, done:false, dead:false, hard:false, en:[], light:false, raf:0, last:0, after:null, endIdx:-1, timeLeft:0, look:false, lookAt:0, moved:false};
+// Tryb trudny: zupełnie inne, dużo trudniejsze minigierki. Śmierć = koniec minigierki (bez powtórki i bez nagrody).
+const MINI_H = [
+  {win:'deliver', deliver:3, title:'1994. Dostawa', goal:'Wujek zniknął. Teraz to ty karmisz. Zanieś 3 porcje z lodówki na stół. Nie daj się złapać.',
+   time:45, en:[[18,1,430,2500],[18,13,480,3500]],
+   map:['####################','#FF......#.........#','#........#.........#','#..###...#...###...#','#..#.........#.....#','#..#....TTTT.#.....#','#.......TTTT.......#','#..###.......###...#','#....#.......#.....#','#....#...P...#.....#','#....###...###.....#','#..................#','#..####......####..#','#..................#','####################'],
+   end:['Trzy talerze. Puste w kilka sekund.','Spod stołu dobiega: „za mało”.']},
+  {win:'switch', fuses:true, title:'Bez prądu', goal:'Ktoś wykręcił bezpieczniki. Znajdź 3 i wróć do skrzynki. W ciemności coś chodzi.',
+   time:55, dark:14, en:[[10,7,520,3000],[17,9,560,4000]],
+   map:['####################','#P..#......#.....f.#','#...#.####.#.###...#','#...#....#...#.....#','#.####.#.#####.#####','#......#.....#.....#','#.######.###.#.###.#','#.f....#...#...#...#','####.#.###.#####.#.#','#....#...#.....#.#.#','#.######.#.###.#.#.#','#........#...#...#f#','#.#########.#####..#','#..........B.......#','####################'],
+   end:['Światło wraca.','Na podłodze mokre ślady bosych stóp. Za dużych na człowieka.']},
+  {win:'exit', key:true, title:'Szyb. Znowu', goal:'Kratka jest zamknięta na kłódkę. Znajdź klucz. Tym razem gonią cię dwaj.',
+   time:0, en:[[1,4,280,900],[18,1,300,2500]],
+   map:['####################','#P...#.......#.....#','#.##.#.#####.#.###.#','#.#....#...#...#...#','#.#.####.#.#####.#.#','#.#......#.......#.#','#.######.#######.#.#','#......#.....#...#.#','######.#####.#.###.#','#......#.k.#.#.....#','#.######.#.#.#####.#','#........#...#.....#','#.############.###.#','#..................X','####################'],
+   end:['Kłódka puszcza.','Jeden z nich miał na sobie twoją starą bluzę.','Ci, którzy przestali karmić, zostają w szybach.']},
+  {win:'gather', title:'Zwisak', goal:'Zwisak sięga z sufitu. Zbierz 4 plasterki. Gdy podłoga miga na czerwono — uciekaj stamtąd.',
+   time:40, hazard:true,
+   map:['####################','#..................#','#..m...........m...#','#......##..##......#','#..................#','#...#..........#...#','#...#....P.....#...#','#...#..........#...#','#..................#','#......##..##......#','#..m...........m...#','#..................#','#..................#','#..................#','####################'],
+   end:['Zwisak wciąga ręce do dziury.','Na suficie zostają odciski dłoni. Takich samych jak twoje.']},
+  {win:'badge', title:'Pusta plakietka', goal:'W piwnicy, wśród krzeseł, leży pusta plakietka. Znajdź ją, zanim oni znajdą ciebie.',
+   time:50, dark:15, en:[[17,1,500,2500],[3,13,540,3500],[16,8,600,5000]],
+   map:['####################','#P.s.....#..s....s.#','#........#.........#','#..s..s..#..s..s...#','#........#####..####','#..s...............#','#####..#..s..s.....#','#..s...#...........#','#......#..s....s...#','#..s...######..#####','#..............s...#','#..s..s..s.........#','#.......##...s..s..#','#..s....#b.....s...#','####################'],
+   end:['Podnosisz plakietkę.','Ktoś już zaczął na niej pisać. Twoim charakterem pisma.','Litery: M-O-R-T…']}
+];
+// przed zakończeniem trybu trudnego: stół, „raz, dwa, trzy — on patrzy”
+const MINI_FINAL = {win:'sit', look:true, title:'Stół. Ostatni świt', goal:'Usiądź naprzeciwko niego. Ruszaj się tylko, gdy ma zamknięte oczy (miganie oczu = zaraz otworzy).',
+  time:0, map:MINI[4].map, end:['Siadasz naprzeciwko niego.','Patrzy na ciebie bardzo długo.','Potem powoli się podnosi.']};
+
+const mini = {on:false, lv:null, n:0, map:[], px:0, py:0, keys:{}, got:0, need:0, carry:false, done:false, dead:false, hard:false, en:[], light:false, raf:0, last:0, after:null, endIdx:-1, timeLeft:0, look:false, lookAt:0, hasKey:false, fuses:0, fuseNeed:0, delivered:0, hz:null};
 const MT = 8, MW = 20, MH = 15;
-// tryb trudny: kto goni (kafelek startu), jak szybko (ms na krok), limit czasu (s), promień światła
-const MINI_HARD = {
-  1: {en:[[18,13]], step:520, time:30},
-  2: {en:[[1,13]], step:470, time:35},
-  3: {en:[[1,5]], step:240, delay:1200, time:0},
-  4: {en:[[18,1]], step:560, time:45, radius:17},
-  5: {time:0}
-};
 function miniTile(x, y){ const r = mini.map[Math.floor(y / MT)]; return r ? r[Math.floor(x / MT)] || '#' : '#'; }
-const solid = c => c === '#' || c === 'C' || c === 'T' || c === 'L' || c === 'M' || c === 'O';
+const solid = c => c === '#' || c === 'C' || c === 'T' || c === 'L' || c === 'M' || c === 'O' || c === 'F';
 function miniFree(x, y){ for (const [dx, dy] of [[0,0],[5,0],[0,5],[5,5]]) if (solid(miniTile(x+dx, y+dy))) return false; return true; }
 function miniSet(tx, ty, c){ const r = mini.map[ty]; mini.map[ty] = r.slice(0, tx) + c + r.slice(tx + 1); }
-function miniLoad(n){
-  const L = MINI[n - 1], H = mini.hard ? MINI_HARD[n] : null, now = performance.now();
-  mini.lv = L; mini.n = n;
-  mini.map = L.map.slice(); mini.got = 0; mini.carry = false; mini.done = false; mini.dead = false; mini.endIdx = -1; mini.light = n !== 4; mini.en = [];
-  mini.need = L.map.join('').split('m').length - 1;
-  mini.map.forEach((r, y) => { for (let x = 0; x < MW; x++){
-    if (r[x] === 'P'){ mini.px = x*MT + 1; mini.py = y*MT + 1; miniSet(x, y, '.'); }
-    if (r[x] === 'E'){ miniSet(x, y, '.'); if (!H) mini.en.push({x, y, step:330, next: now + 2500}); }
-  }});
-  if (H && H.en) for (const [x, y] of H.en) mini.en.push({x, y, step: H.step, next: now + (H.delay || 2000)});
-  mini.timeLeft = H && H.time ? H.time : 0;
-  mini.look = false; mini.lookAt = now + 2500; mini.moved = false;
+function miniLoad(L){
+  const now = performance.now();
+  mini.lv = L; mini.map = L.map.slice(); mini.got = 0; mini.carry = false; mini.done = false; mini.dead = false; mini.endIdx = -1;
+  mini.light = !L.dark && L.win !== 'switch'; mini.en = []; mini.hasKey = false; mini.fuses = 0; mini.delivered = 0;
+  mini.need = L.map.join('').split('m').length - 1; mini.fuseNeed = L.map.join('').split('f').length - 1;
+  if (L.win === 'switch' && !L.dark) mini.light = false;   // zwykła piwnica: ciemno, zwykły krąg światła
+  mini.map.forEach((r, y) => { for (let x = 0; x < MW; x++) if (r[x] === 'P'){ mini.px = x*MT + 1; mini.py = y*MT + 1; miniSet(x, y, '.'); } });
+  for (const [x, y, step, delay] of (L.en || [])) mini.en.push({x, y, step, next: now + delay});
+  mini.timeLeft = L.time || 0;
+  mini.look = false; mini.lookAt = now + 2500;
+  mini.hz = L.hazard ? {tiles: [], phase: 'idle', until: now + 1500} : null;
   $('miniTitle').textContent = (mini.hard ? '☠ ' : '') + L.title;
-  $('miniText').textContent = L.goal + (mini.hard ? (n === 5 ? ' Ruszaj się tylko, gdy on nie patrzy.' : ' Tu można zginąć.') : '');
+  $('miniText').textContent = L.goal;
   $('miniNext').hidden = true;
 }
-function miniBFS(e){   // goniący idzie najkrótszą drogą do gracza
+function miniBFS(e){
   const tx = Math.floor((mini.px+3)/MT), ty = Math.floor((mini.py+3)/MT), key = (x,y) => y*MW+x;
   const prev = new Map([[key(e.x, e.y), null]]), q = [[e.x, e.y]];
   while (q.length){ const [x, y] = q.shift(); if (x === tx && y === ty) break;
@@ -2964,55 +2985,74 @@ function miniBFS(e){   // goniący idzie najkrótszą drogą do gracza
 }
 function miniWin(){
   mini.done = true; mini.endIdx = 0; $('miniText').textContent = mini.lv.end[0]; $('miniNext').hidden = false; $('miniNext').textContent = 'dalej';
-  if (mini.n === 2 || mini.n === 4) noise(.4, 300, .3); else sfx.gold && sfx.gold();
+  if (mini.lv.win === 'collect' || mini.lv.win === 'switch') noise(.4, 300, .3); else sfx.gold && sfx.gold();
 }
 function miniDie(why){
   if (mini.dead || mini.done) return;
   mini.dead = true; mini.deadAt = performance.now();
   sfx.scream ? sfx.scream() : noise(.8, 900, .5);
-  $('miniText').textContent = why + ' NIE ŻYJESZ.';
-  $('miniNext').hidden = false; $('miniNext').textContent = 'spróbuj jeszcze raz';
+  $('miniText').textContent = why + ' NIE ŻYJESZ. Nie da się tego powtórzyć.';
+  $('miniNext').hidden = false; $('miniNext').textContent = 'dalej (bez nagrody)';
+  $('miniSkip').hidden = true;
 }
 function miniStep(t){
   if (!mini.on) return;
   const dt = Math.min(0.05, (t - (mini.last || t)) / 1000); mini.last = t;
+  const L = mini.lv;
   if (!mini.done && !mini.dead){
     const k = mini.keys, sp = 42 * dt;
-    let dx = (k.r ? 1 : 0) - (k.l ? 1 : 0), dy = (k.d ? 1 : 0) - (k.u ? 1 : 0);
+    const dx = (k.r ? 1 : 0) - (k.l ? 1 : 0), dy = (k.d ? 1 : 0) - (k.u ? 1 : 0);
     const ox = mini.px, oy = mini.py;
     if (dx && miniFree(mini.px + dx*sp, mini.py)) mini.px += dx*sp;
     if (dy && miniFree(mini.px, mini.py + dy*sp)) mini.py += dy*sp;
     const moving = mini.px !== ox || mini.py !== oy;
     const cx = Math.floor((mini.px+3)/MT), cy = Math.floor((mini.py+3)/MT), here = mini.map[cy][cx];
     const near = c => [[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([a,b]) => (mini.map[cy+b]||'')[cx+a] === c);
-    // limit czasu (tryb trudny)
+    const say2 = txt => { $('miniText').textContent = txt; };
     if (mini.timeLeft > 0){ mini.timeLeft -= dt; if (mini.timeLeft <= 0){ mini.timeLeft = 0; miniDie('Czas minął.'); } }
-    // goniący
     for (const e of mini.en){
       if (t > e.next){ miniBFS(e); e.next = t + e.step; }
-      if (Math.abs(e.x*MT + 4 - (mini.px+3)) < 6 && Math.abs(e.y*MT + 4 - (mini.py+3)) < 6){
-        if (mini.hard) miniDie('Złapał cię.');
-        else { noise(.3, 900, .4); miniLoad(mini.n); $('miniText').textContent = 'Złapał cię. Jeszcze raz — uciekaj szybciej.'; }
-      }
+      if (Math.abs(e.x*MT + 4 - (mini.px+3)) < 6 && Math.abs(e.y*MT + 4 - (mini.py+3)) < 6) miniDie('Złapał cię.');
     }
-    // scenka 5 w trybie trudnym: „raz, dwa, trzy — Mortadelon patrzy”
-    if (mini.hard && mini.n === 5 && !mini.dead){
-      if (t > mini.lookAt){ mini.look = !mini.look; mini.lookAt = t + (mini.look ? 1300 + Math.random()*1700 : 1600 + Math.random()*2200); if (mini.look) tone(70, .5, .2, 50); }
+    if (L.look && !mini.dead){
+      if (t > mini.lookAt){ mini.look = !mini.look; mini.lookAt = t + (mini.look ? 1300 + Math.random()*1700 : 1500 + Math.random()*2000); if (mini.look) tone(70, .5, .2, 50); }
       if (mini.look && moving) miniDie('On patrzył.');
     }
+    if (mini.hz && !mini.dead){   // Zwisak: miga podłoga, potem uderza
+      const h = mini.hz;
+      if (t > h.until){
+        if (h.phase === 'idle'){
+          h.tiles = [[cx, cy]];
+          for (let i = 0; i < 9; i++){ const x = cx + Math.floor(Math.random()*9) - 4, y = cy + Math.floor(Math.random()*7) - 3; if (mini.map[y] && mini.map[y][x] && !solid(mini.map[y][x])) h.tiles.push([x, y]); }
+          h.phase = 'warn'; h.until = t + 850; tone(300, .15, .08);
+        } else if (h.phase === 'warn'){ h.phase = 'hit'; h.until = t + 320; noise(.25, 500, .3); }
+        else { h.phase = 'idle'; h.until = t + 450 + Math.random()*500; }
+      }
+      if (h.phase === 'hit' && h.tiles.some(([x, y]) => x === cx && y === cy)) miniDie('Zwisak cię chwycił.');
+    }
     if (!mini.dead){
-      if (mini.n === 1){
-        if (!mini.carry && here === 'm'){ mini.carry = true; miniSet(cx, cy, '.'); $('miniText').textContent = 'Masz mortadelę. Zanieś ją panu Mietkowi.'; sfx.buy(); }
+      if (here === 'k'){ mini.hasKey = true; miniSet(cx, cy, '.'); sfx.buy(); say2('Masz klucz. Teraz do kratki!'); }
+      if (here === 'f'){ mini.fuses++; miniSet(cx, cy, '.'); sfx.buy(); say2('Bezpieczniki: ' + mini.fuses + '/' + mini.fuseNeed + (mini.fuses >= mini.fuseNeed ? ' — teraz do skrzynki.' : '')); }
+      if (L.win === 'carry'){
+        if (!mini.carry && here === 'm'){ mini.carry = true; miniSet(cx, cy, '.'); say2('Masz mortadelę. Zanieś ją wujkowi.'); sfx.buy(); }
         if (mini.carry && near('M')) miniWin();
-      } else if (mini.n === 2){
-        if (here === 'm'){ mini.got++; miniSet(cx, cy, '.'); sfx.buy(); $('miniText').textContent = 'Plasterki: ' + mini.got + '/' + mini.need + (mini.got >= mini.need ? ' — teraz na stół.' : ''); }
-        if (mini.got >= mini.need && near('T')) miniWin();
-      } else if (mini.n === 3){
-        if (here === 'X') miniWin();
-      } else if (mini.n === 4){
-        if (near('B')){ mini.light = true; miniWin(); }
-      } else if (mini.n === 5){
+      } else if (L.win === 'collect' || L.win === 'gather'){
+        if (here === 'm'){ mini.got++; miniSet(cx, cy, '.'); sfx.buy(); say2('Plasterki: ' + mini.got + '/' + mini.need + (L.win === 'collect' && mini.got >= mini.need ? ' — teraz na stół.' : '')); }
+        if (L.win === 'collect' && mini.got >= mini.need && near('T')) miniWin();
+        if (L.win === 'gather' && mini.got >= mini.need) miniWin();
+      } else if (L.win === 'deliver'){
+        if (!mini.carry && near('F')){ mini.carry = true; say2('Niesiesz porcję ' + (mini.delivered + 1) + '/' + L.deliver + '. Na stół!'); sfx.buy(); }
+        if (mini.carry && near('T')){ mini.carry = false; mini.delivered++; sfx.buy(); say2('Dostarczone: ' + mini.delivered + '/' + L.deliver + (mini.delivered < L.deliver ? '. Z powrotem do lodówki.' : '')); if (mini.delivered >= L.deliver) miniWin(); }
+      } else if (L.win === 'exit'){
+        if (here === 'X'){ if (L.key && !mini.hasKey){ if (!mini.lockMsg){ say2('Kłódka. Potrzebujesz klucza.'); mini.lockMsg = true; } } else miniWin(); }
+        else mini.lockMsg = false;
+      } else if (L.win === 'switch'){
+        if (near('B')){ if (L.fuses && mini.fuses < mini.fuseNeed){ if (!mini.lockMsg){ say2('Skrzynka jest pusta. Brakuje bezpieczników: ' + (mini.fuseNeed - mini.fuses) + '.'); mini.lockMsg = true; } } else { mini.light = true; miniWin(); } }
+        else mini.lockMsg = false;
+      } else if (L.win === 'sit'){
         if (here === 'S' || near('S')) miniWin();
+      } else if (L.win === 'badge'){
+        if (here === 'b'){ miniSet(cx, cy, '.'); miniWin(); }
       }
     }
   }
@@ -3020,45 +3060,56 @@ function miniStep(t){
   mini.raf = requestAnimationFrame(miniStep);
 }
 function miniDraw(t){
-  const c = $('miniCv').getContext('2d'), n = mini.n;
+  const c = $('miniCv').getContext('2d'), L = mini.lv;
   c.fillStyle = '#0a0808'; c.fillRect(0, 0, 160, 120);
-  const pal = {'#':'#3a2e2a', C:'#7a5a3a', T:'#6b4a2a', L:'#5a7a8a', M:'#0a0808', O:'#0a0808', S:'#4a3a2a', B:'#777', X:'#2a2a2a', s:'#3a2a20'};
+  const pal = {'#':'#3a2e2a', C:'#7a5a3a', T:'#6b4a2a', L:'#5a7a8a', F:'#5a7a8a', M:'#0a0808', O:'#0a0808', S:'#4a3a2a', B:'#777', X:'#2a2a2a', s:'#3a2a20'};
+  const floor = (X, Y, x, y) => { c.fillStyle = (x+y)%2 ? '#141010' : '#120e0e'; c.fillRect(X, Y, MT, MT); };
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++){
     const ch = mini.map[y][x], X = x*MT, Y = y*MT;
-    if (ch === '.' || ch === 'P') { c.fillStyle = (x+y)%2 ? '#141010' : '#120e0e'; c.fillRect(X, Y, MT, MT); continue; }
-    if (ch === 'm'){ c.fillStyle = '#120e0e'; c.fillRect(X, Y, MT, MT); c.fillStyle = '#e6a0a4'; c.fillRect(X+1, Y+3, 6, 3); c.fillStyle = '#fbe9e6'; c.fillRect(X+2, Y+4, 1, 1); continue; }
+    if (ch === '.' || ch === 'P'){ floor(X, Y, x, y); continue; }
+    if (ch === 'm'){ floor(X, Y, x, y); c.fillStyle = '#e6a0a4'; c.fillRect(X+1, Y+3, 6, 3); c.fillStyle = '#fbe9e6'; c.fillRect(X+2, Y+4, 1, 1); continue; }
+    if (ch === 'k'){ floor(X, Y, x, y); c.fillStyle = '#e8c45a'; c.fillRect(X+1, Y+3, 3, 3); c.fillRect(X+4, Y+4, 3, 1); c.fillRect(X+6, Y+5, 1, 1); continue; }
+    if (ch === 'f'){ floor(X, Y, x, y); c.fillStyle = '#c9c9c9'; c.fillRect(X+3, Y+1, 2, 6); c.fillStyle = '#c41d22'; c.fillRect(X+3, Y+3, 2, 2); continue; }
+    if (ch === 'b'){ floor(X, Y, x, y); c.fillStyle = '#e9e4d6'; c.fillRect(X+1, Y+2, 6, 4); c.fillStyle = '#a3171b'; c.fillRect(X+1, Y+2, 6, 1); continue; }
     c.fillStyle = pal[ch] || '#120e0e'; c.fillRect(X, Y, MT, MT);
     if (ch === '#'){ c.fillStyle = '#2a201d'; c.fillRect(X, Y+MT-2, MT, 2); }
+    if (ch === 'F'){ c.fillStyle = '#9ab'; c.fillRect(X+1, Y+1, 1, 3); }
     if (ch === 'B'){ c.fillStyle = mini.light ? '#5ad45a' : (Math.floor(t/300)%2 ? '#c41d22' : '#400'); c.fillRect(X+3, Y+2, 2, 2); }
-    if (ch === 'X'){ c.fillStyle = '#888'; for (let i = 0; i < 4; i++) c.fillRect(X+1, Y+1+i*2, 6, 1); }
+    if (ch === 'X'){ c.fillStyle = '#888'; for (let i = 0; i < 4; i++) c.fillRect(X+1, Y+1+i*2, 6, 1); if (L.key && !mini.hasKey){ c.fillStyle = '#e8c45a'; c.fillRect(X+2, Y+3, 4, 3); } }
     if (ch === 's'){ c.fillStyle = '#5a4030'; c.fillRect(X+1, Y+1, 6, 2); c.fillRect(X+1, Y+3, 1, 4); c.fillRect(X+6, Y+3, 1, 4); }
     if (ch === 'S'){ c.fillStyle = '#7a5a3a'; c.fillRect(X+1, Y, 2, 8); c.fillRect(X+1, Y+4, 6, 2); }
   }
-  const face = (x, y, col, eye) => { c.fillStyle = col; c.fillRect(x, y, 6, 6); c.fillStyle = eye; c.fillRect(x+1, y+2, 1, 1); c.fillRect(x+4, y+2, 1, 1); };
-  if (n === 1){ const mx = 10*MT, my = 8*MT; face(mx+1, my-4, mini.done && Math.floor(t/120)%2 ? '#d8d2c4' : '#c9b08a', mini.done ? '#c41d22' : '#000'); c.fillStyle = '#eee'; c.fillRect(mx, my+2, 8, 6); }
-  if (n === 5){ const ox = 12*MT, oy = 5*MT;
-    // w trybie trudnym oczy: zamknięte (bezpiecznie), migają tuż przed otwarciem, otwarte (nie ruszaj się)
-    const warn = mini.hard && !mini.look && mini.lookAt - t < 450;
-    face(ox+1, oy+1, '#cfc8b6', !mini.hard ? '#c41d22' : mini.look ? '#ff2a2a' : warn && Math.floor(t/80)%2 ? '#c41d22' : '#cfc8b6');
-    if (mini.hard && !mini.look){ c.fillStyle = '#3a2e2a'; c.fillRect(ox+2, oy+3, 1, 1); c.fillRect(ox+5, oy+3, 1, 1); }
-    if (mini.hard && mini.look){ c.fillStyle = 'rgba(196,29,34,0.12)'; c.fillRect(0, 0, 160, 120); }
+  // Zwisak: migające / uderzające pola
+  if (mini.hz && mini.hz.phase !== 'idle'){
+    for (const [x, y] of mini.hz.tiles){
+      if (mini.hz.phase === 'warn'){ if (Math.floor(t/90)%2){ c.fillStyle = 'rgba(196,29,34,0.55)'; c.fillRect(x*MT, y*MT, MT, MT); } }
+      else { c.fillStyle = '#2e2a26'; c.fillRect(x*MT, y*MT, MT, MT); c.fillStyle = '#7a6648'; c.fillRect(x*MT+2, y*MT+1, 4, 6); }
+    }
   }
-  const px = Math.round(mini.px), py = Math.round(mini.py);
-  const R = mini.hard && MINI_HARD[n] && MINI_HARD[n].radius ? MINI_HARD[n].radius : 26;
+  const face = (x, y, col, eye) => { c.fillStyle = col; c.fillRect(x, y, 6, 6); c.fillStyle = eye; c.fillRect(x+1, y+2, 1, 1); c.fillRect(x+4, y+2, 1, 1); };
+  if (L.win === 'carry'){ const mx = 10*MT, my = 8*MT; face(mx+1, my-4, mini.done && Math.floor(t/120)%2 ? '#d8d2c4' : '#c9b08a', mini.done ? '#c41d22' : '#000'); c.fillStyle = '#eee'; c.fillRect(mx, my+2, 8, 6); }
+  if (L.win === 'sit'){ const ox = 12*MT, oy = 5*MT;
+    if (L.look){
+      const warn = !mini.look && mini.lookAt - t < 450;
+      face(ox+1, oy+1, '#cfc8b6', mini.look ? '#ff2a2a' : warn && Math.floor(t/80)%2 ? '#c41d22' : '#cfc8b6');
+      if (!mini.look){ c.fillStyle = '#3a2e2a'; c.fillRect(ox+2, oy+3, 1, 1); c.fillRect(ox+5, oy+3, 1, 1); }
+      else { c.fillStyle = 'rgba(196,29,34,0.12)'; c.fillRect(0, 0, 160, 120); }
+    } else face(ox+1, oy+1, '#cfc8b6', '#c41d22');
+  }
+  const px = Math.round(mini.px), py = Math.round(mini.py), R = L.dark || 26;
   for (const e of mini.en){
     const ex = e.x*MT + 4, ey = e.y*MT + 4;
-    if (!mini.light && Math.hypot(ex - px - 3, ey - py - 3) > R + 4) continue;   // w ciemności widać go tylko blisko
+    if (!mini.light && Math.hypot(ex - px - 3, ey - py - 3) > R + 4) continue;
     face(e.x*MT+1, e.y*MT+1, '#f4efe2', Math.floor(t/200)%2 ? '#c41d22' : '#600');
   }
-  if (n === 5 && mini.done){ face(px, py, '#cfc8b6', '#c41d22'); c.fillStyle = '#e6a0a4'; c.fillRect(px+1, py+4, 4, 1); }
-  else { c.fillStyle = '#e8c45a'; c.fillRect(px+1, py, 4, 3); c.fillStyle = '#4a8ad4'; c.fillRect(px, py+3, 6, 3); if (mini.carry) { c.fillStyle = '#e6a0a4'; c.fillRect(px+5, py+2, 3, 2); } }
+  c.fillStyle = '#e8c45a'; c.fillRect(px+1, py, 4, 3); c.fillStyle = '#4a8ad4'; c.fillRect(px, py+3, 6, 3);
+  if (mini.carry){ c.fillStyle = '#e6a0a4'; c.fillRect(px+5, py+2, 3, 2); }
   if (!mini.light){
     const g = c.createRadialGradient(px+3, py+3, 4, px+3, py+3, R); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.97)');
     c.fillStyle = g; c.fillRect(0, 0, 160, 120);
   }
-  if (mini.done && n === 2 && mini.endIdx >= 1){ c.fillStyle = '#000'; c.fillRect(0, 0, 160, 120); c.fillStyle = '#c41d22'; c.fillRect(76, 50, 3, 2); c.fillRect(84, 50, 3, 2); }
+  if (mini.done && L.win === 'collect' && mini.endIdx >= 1 && mini.endIdx < 3){ c.fillStyle = '#000'; c.fillRect(0, 0, 160, 120); c.fillStyle = '#c41d22'; c.fillRect(76, 50, 3, 2); c.fillRect(84, 50, 3, 2); }
   if (mini.timeLeft > 0 && !mini.done){ c.fillStyle = mini.timeLeft < 8 ? '#ff3b3b' : '#e8c45a'; c.font = '8px monospace'; c.fillText(Math.ceil(mini.timeLeft) + 's', 3, 9); }
-  // śmierć: czerwony ekran i maska
   if (mini.dead){
     const a = Math.min(1, (performance.now() - mini.deadAt) / 250);
     c.fillStyle = `rgba(80,0,0,${0.85*a})`; c.fillRect(0, 0, 160, 120);
@@ -3067,13 +3118,19 @@ function miniDraw(t){
     c.fillStyle = '#ff3b3b'; c.font = '12px monospace'; c.fillText('NIE ŻYJESZ', 44, 104);
   }
 }
-function playMini(night, after){
-  if (night < 1 || night > 5 || state.endless){ after(); return; }
-  mini.after = after; mini.on = true; mini.keys = {}; mini.last = 0; mini.hard = !!state.hard;
-  miniLoad(night); openOverlay('ovMini');
-  $('miniSkip').textContent = 'pomiń (bez nagrody)';
+function startMini(L, hard, after){
+  mini.after = after; mini.on = true; mini.keys = {}; mini.last = 0; mini.hard = hard;
+  miniLoad(L); openOverlay('ovMini');
+  $('miniSkip').hidden = false; $('miniSkip').textContent = 'pomiń (bez nagrody)';
   cancelAnimationFrame(mini.raf); mini.raf = requestAnimationFrame(miniStep);
 }
+function playMini(night, after){
+  if (night < 1 || night > 5 || state.endless){ after(); return; }
+  const hard = !!state.hard;
+  mini.n = night;
+  startMini(hard ? MINI_H[night - 1] : MINI[night - 1], hard, after);
+}
+function playMiniFinal(after){ mini.n = 6; startMini(MINI_FINAL, true, after); }
 function miniClose(reward){
   mini.on = false; cancelAnimationFrame(mini.raf);
   const pts = mini.hard ? 2 : 1;
@@ -3081,7 +3138,7 @@ function miniClose(reward){
   const a = mini.after; mini.after = null; if (a) a();
 }
 $('miniNext').addEventListener('click', () => {
-  if (mini.dead){ miniLoad(mini.n); return; }   // śmierć: od nowa
+  if (mini.dead){ miniClose(false); return; }   // śmierć: bez powtórki
   if (!mini.done) return;
   mini.endIdx++;
   if (mini.endIdx < mini.lv.end.length){ $('miniText').textContent = mini.lv.end[mini.endIdx]; if (mini.endIdx === mini.lv.end.length - 1) $('miniNext').textContent = 'zakończ (+' + (mini.hard ? 2 : 1) + ' pkt)'; noise(.15, 500, .15); }
@@ -3153,20 +3210,35 @@ function cutHard(after){
     [3600, () => { R = cutClone('room'); const h = R.get('hak'); if (h){ h.style.transition = 'none'; h.setAttribute('opacity', '1'); } cutShow(R.svg); cutText('Zwisak po raz ostatni patrzy na ciebie z sufitu.'); }],
     [2800, () => { const h = R.get('hak'); if (h){ h.style.transition = 'transform 2s ease-in, opacity 2s'; h.style.transform = 'translateY(-240px)'; } noise(1.2, 400, .2); cutText('I znika w dziurze.'); }],
     [3000, () => { cutText('Zostajecie sami. Ty i on.'); }],
-    [2800, () => { const f = R.get('figure'); if (f){ f.style.transition = 'transform 3s ease-in-out'; f.style.transform = 'translateY(-28px) scale(1.06)'; } tone(60, 3, .3, 40); cutText('Mortadelon wstaje od stołu.'); }],
+    [2800, () => { const f = R.get('figure'); if (f){ f.style.transition = 'transform 3s ease-in-out'; f.style.transform = 'translateY(-28px) scale(1.06)'; } cutHands(R, 'up'); tone(60, 3, .3, 40); cutText('Mortadelon wstaje od stołu.'); }],
     [3400, () => { $('cutStage').classList.add('approach'); for (const id of ['p1','p2']){ const p = R.get(id); if (p){ p.setAttribute('fill', '#c41d22'); p.setAttribute('r', '3.2'); } } noise(.5, 120, .3); cutText('Podchodzi bliżej.'); }],
     [3200, () => { $('cutStage').classList.add('shake'); noise(.8, 900, .35); cutText('DZIĘKUJĘ.', 'red big'); }],
     [2200, () => { $('cutStage').classList.remove('shake'); cutText('JUŻ NIE JESTEM GŁODNY.', 'red big'); }],
     [2800, () => { $('cutStage').classList.add('whiteout'); tone(1200, 1.5, .15, 400); cutText(''); }],
     [1800, () => { cutShow(cutPixelShop()); cutText('Sklep mięsny „U Mietka”. Zamknięty od 1987 roku.'); }],
-    [4200, () => { cutText('Mówią, że w środku wciąż pali się jedna żarówka.'); }],
-    [3800, () => { R = cutClone('room'); const f = R.get('figure'); if (f) f.setAttribute('opacity', '0'); cutShow(R.svg); cutText('Krzesło po drugiej stronie stołu jest puste.'); }],
-    [3600, () => { cutText('Na talerzu leży jeden plasterek.'); }],
-    [3200, () => { cutText('Dla ciebie. Na jutro.', 'gold'); }],
+    [4000, () => { cutText('Wujka Mietka nikt już nie widział. Ktoś mówi, że wyjechał. Ktoś, że zszedł do piwnicy.'); }],
+    [4600, () => { R = cutClone('room'); const f = R.get('figure'); if (f) f.setAttribute('opacity', '0'); cutHands(R, 'hide'); cutOneSlice(R); cutShow(R.svg); cutText('Krzesło po drugiej stronie stołu jest puste.'); }],
+    [3400, () => { cutText('Na talerzu leży jeden plasterek.'); }],
+    [3000, () => { cutText('Siadasz na jego krześle.'); noise(.4, 180, .2); }],
+    [2800, () => { const f = R.get('figure'); if (f){ f.style.transition = 'opacity 2.5s'; f.setAttribute('opacity', '1'); f.style.opacity = 1; } cutHands(R, 'show'); for (const id of ['p1','p2']){ const q = R.get(id); if (q){ q.setAttribute('fill', '#c41d22'); q.setAttribute('r', '3'); } } tone(55, 2.5, .3, 45); cutText('Twoje dłonie leżą na stole. Szare. Ciężkie.'); }],
+    [3600, () => { $('cutStage').classList.add('badge'); cutText('Na plakietce ktoś wpisał nowe imię.'); }],
+    [3200, () => { cutText('CZEŚĆ, JESTEM MORTADELON.', 'red big'); noise(.6, 700, .3); }],
+    [3400, () => { $('cutStage').classList.remove('badge'); cutText('To ty siedzisz przy stole. Zawsze siedziałeś.'); }],
+    [3600, () => { cutText('Na schodach słychać kroki. Ktoś nowy niesie talerz.'); for (let i = 0; i < 3; i++) setTimeout(() => noise(.12, 260, .35), i * 600); }],
+    [3600, () => { cutText('Jesteś głodny.', 'red big'); tone(70, 2, .3, 40); }],
     [3400, () => { cutShow(null); cutCredits(); }],
     [21000, () => {}]
   ], after);
 }
+function cutHands(R, how){   // dłonie Mortadelona leżą na stole poza jego postacią — ruszamy je razem z nim
+  const hands = [...R.svg.querySelectorAll('ellipse')].filter(e => e.getAttribute('cy') === '230' && (e.getAttribute('cx') === '96' || e.getAttribute('cx') === '204'));
+  for (const h of hands){
+    if (how === 'up'){ h.style.transition = 'transform 2.4s ease-in-out, opacity 2.4s'; h.style.transform = 'translateY(-34px)'; h.style.opacity = 0; }
+    if (how === 'hide'){ h.style.transition = 'none'; h.style.opacity = 0; }
+    if (how === 'show'){ h.style.transition = 'opacity 2.5s'; h.style.transform = 'none'; h.style.opacity = 1; }
+  }
+}
+function cutOneSlice(R){ const g = R.get('slices'); if (g) [...g.children].slice(3).forEach(n => n.remove()); }   // zostaje dokładnie jeden plasterek
 function cutPixelShop(){   // 8-bitowy sklep z minigierek
   const cv = document.createElement('canvas'); cv.width = 160; cv.height = 120; cv.className = 'cutPixel';
   const c = cv.getContext('2d');
@@ -3234,6 +3306,7 @@ function cutCredits(){
     ${[1,2,3,4,5].map(n => add('☠ mini ' + n, () => { const h = state.hard; state.hard = true; playMini(n, () => { state.hard = h; closeOv(); toast('DEV: koniec trudnej minigierki ' + n, 'success'); }); })).join('')}
     <h4>zakończenia i sceny</h4>
     ${add('cutscenka zwykła', () => cutNormal(() => closeOv()))}${add('cutscenka trudna', () => cutHard(() => closeOv()))}
+    ${add('napisy końcowe', () => runCut([[100, () => cutCredits()], [21000, () => {}]], () => closeOv()))}${add('☠ stół (final)', () => playMiniFinal(() => { closeOv(); toast('DEV: koniec stołu', 'success'); }))}
     ${add('ekran końca', () => showEnding())}${add('karty', () => showCards(1))}${add('Zbyszek', () => openZbyszek())}
     <h4>zapis DEV</h4>
     ${add('wyczyść zapis DEV', () => { localStorage.removeItem('mortadela-dev-save'); location.reload(); })}
