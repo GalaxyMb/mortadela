@@ -857,7 +857,7 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
   <div class="hfig" data-fig="buttons"></div>
   <div class="help-step"><b>Latarkę trzeba trzymać</b>: przycisk LATARKA, palec na obrazie kamery albo klawisz F/spacja. Dalekiego zjadacza trzeba świecić ok. <b>2 s</b> bez przerwy — pasek na przycisku pokazuje postęp. Puszczenie zaczyna liczenie od nowa.</div>
   <div class="help-step">Oświetlony zjadacz <b>stoi w miejscu</b>. Świecenie zużywa baterię (ok. 12%/s), a bateria ładuje się tylko, gdy latarka jest zgaszona. Na bliskiego zjadacza światło nie działa.</div>
-  <div class="help-step"><b>Ulepszenia latarki:</b> Lepsze diody (krótsze świecenie: 2 s → 1 s), Akumulator (mniejsze zużycie), Ładowarka z PRL-u (szybsze ładowanie).</div>
+  <div class="help-step"><b>Ulepszenia latarki:</b> <b>Lepsze diody</b> — potwór w wencie i w drzwiach znika szybciej: 3 poziomy, 2 s → 1,75 s → 1,5 s → <b>1 s</b> (ostatni poziom jest bardzo drogi). <b>Większy akumulator</b> — mniejsze zużycie baterii (5 poziomów). <b>Ładowarka z PRL-u</b> — szybsze ładowanie (5 poziomów).</div>
 
   <h3 class="helpH" id="h-paral">6. Paralizator</h3>
   <div class="help-step">Działa tylko na <b>bliskiego</b> zjadacza (kroki 3–4) — od razu go przegania. Nie zużywa baterii, ale ładuje się <b>6 s</b>. Klawisz Z. Działa też, gdy jednocześnie trzymasz latarkę.</div>
@@ -973,7 +973,7 @@ const ACHIEVEMENTS = [
   {id:'hak10',    ico:'≡', name:'Umowa z sufitem',        desc:'Odpowiedz Zwisakowi 10 razy',                 check: s => s.stats.hakChoices >= 10},
   {id:'haksmash', ico:'✕', name:'Trzask szkła',           desc:'Pozwól Zwisakowi rozbić żarówkę',             check: s => s.stats.hakSmash >= 1},
   {id:'clean',    ico:'✓', name:'Czyste wenty',           desc:'Przetrwaj noc w trybie trudnym, nie przepuszczając żadnego zjadacza', check: s => !!s.cleanHard},
-  {id:'lampmax',  ico:'L', name:'Poważne Zaangażowanie',  desc:'Kup wszystkie ulepszenia latarki do końca (5/5)', check: s => ['diody','aku','lad'].every(k => (s.lampLv && s.lampLv[k] || 0) >= 5)},
+  {id:'lampmax',  ico:'L', name:'Poważne Zaangażowanie',  desc:'Kup wszystkie ulepszenia latarki do końca', check: s => LAMP_UPS.every(u => (s.lampLv && s.lampLv[u.id] || 0) >= u.vals.length - 1)},
   {id:'zbyszek',  ico:'Ż', name:'Stały klient',           desc:'Wykup wszystkie ulepszenia u Zbyszka',        check: () => zbAllMax()},
   {id:'taser10',  ico:'Z', name:'Pod napięciem',          desc:'Odpędź paralizatorem 10 zjadaczy',            check: s => (s.stats.tased || 0) >= 10},
   {id:'hard6',    ico:'☠', name:'Nie odwracaj się',       desc:'Przetrwaj sześć nocy w trybie trudnym', check: s => !!s.finished && !!s.hard}
@@ -1083,14 +1083,16 @@ function buyQuantity(it){
 function buyCost(it){ return bulkCost(it, buyQuantity(it)); }
 // Ulepszenia latarki: 5 poziomów każde. vals[poziom] = wartość na danym poziomie.
 const LAMP_UPS = [
-  {id:'diody', name:'Lepsze diody',       base:800,  vals:[2000, 1800, 1600, 1400, 1200, 1000], unit:'czas świecenia', show:v => (v/1000).toFixed(1).replace('.',',') + ' s'},
+  {id:'diody', name:'Lepsze diody',       costs:[3000, 60000, 25000000], vals:[2000, 1750, 1500, 1000], unit:'potwór znika po', show:v => (v/1000).toFixed(2).replace(/0$/,'').replace('.',',') + ' s'},   // 3 poziomy, ostatni bardzo drogi
   {id:'aku',   name:'Większy akumulator', base:1500, vals:[20, 15, 11, 7, 5, 3],       unit:'zużycie baterii', show:v => (v*0.6).toFixed(1).replace('.',',') + '%/s'},
   {id:'lad',   name:'Ładowarka z PRL-u',  base:2500, vals:[1.5, 2.5, 4, 6, 8, 11],      unit:'odnawianie',   show:v => '+' + String(v).replace('.',',') + '%/s'}
 ];
 const lampLv  = id => (state.lampLv && state.lampLv[id]) || 0;
 const lampUp  = id => LAMP_UPS.find(u => u.id === id);
-const lampVal = id => lampUp(id).vals[lampLv(id)];
-const lampCost = u => Math.ceil(u.base * Math.pow(6, lampLv(u.id)));   // każdy poziom ×6 drożej
+const lampVal = id => { const v = lampUp(id).vals; return v[Math.min(lampLv(id), v.length - 1)]; };
+function clampLamp(){ state.lampLv = state.lampLv || {}; for (const u of LAMP_UPS) state.lampLv[u.id] = Math.min(state.lampLv[u.id] || 0, u.vals.length - 1); }   // stare zapisy: diody miały 5 poziomów
+clampLamp();
+const lampCost = u => u.costs ? u.costs[lampLv(u.id)] : Math.ceil(u.base * Math.pow(6, lampLv(u.id)));   // każdy poziom ×6 drożej (diody: własne ceny)
 // ===== NOCE =====
 const NIGHT_GOALS = [1e6, 3e6, 1e7, 3e7, 1e8, 3e8];   // łącznie skrojone plasterki potrzebne do rebirthu
 const NIGHT_LINES = ['...pierwsza noc. jest głodny.', 'noc druga. pamięta cię.', 'noc trzecia. w wentylacji jest ich więcej.',
@@ -2494,7 +2496,7 @@ function applySave(saved){
   state = Object.assign(def, saved);
   state.stats = Object.assign(defaultState().stats, saved.stats || {});
   state.owned = saved.owned || {}; state.achievements = saved.achievements || {};
-  state.lampLv = Object.assign({diody:0, aku:0, lad:0}, saved.lampLv || {});
+  state.lampLv = Object.assign({diody:0, aku:0, lad:0}, saved.lampLv || {}); clampLamp();
   if (!(state.fed >= 0)) state.fed = 0;
   if (!(state.hunger >= 0) || state.hunger > 100) state.hunger = 40;
   state.muted = muted; state.seenHelp = true;
