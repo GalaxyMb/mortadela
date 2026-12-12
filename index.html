@@ -2089,15 +2089,15 @@ function startAmbient(){
   // Żarówka: wyraźne elektryczne buczenie 100 Hz z harmonicznymi, lekko falujące (gra zawsze, gdy świeci — także w ciszy przed zjadaczem)
   const bulb = a.createGain(); bulb.gain.value = 0; bulb.connect(bus.amb);
   const hum = a.createOscillator(); hum.type = 'sawtooth'; hum.frequency.value = 100;
-  const hbp = a.createBiquadFilter(); hbp.type = 'bandpass'; hbp.frequency.value = 300; hbp.Q.value = 1.2;
-  const hg = a.createGain(); hg.gain.value = .045; hum.connect(hbp).connect(hg).connect(bulb); hum.start();
-  const hum2 = a.createOscillator(); hum2.type = 'sine'; hum2.frequency.value = 200; const hg2 = a.createGain(); hg2.gain.value = .02; hum2.connect(hg2).connect(bulb); hum2.start();
-  const wob = a.createOscillator(), wg = a.createGain(); wob.frequency.value = .6; wg.gain.value = .012; wob.connect(wg).connect(hg.gain); wob.start();
+  const hbp = a.createBiquadFilter(); hbp.type = 'bandpass'; hbp.frequency.value = 520; hbp.Q.value = .7;   // wyższe tony — słychać też na głośniku telefonu
+  const hg = a.createGain(); hg.gain.value = .22; hum.connect(hbp).connect(hg).connect(bulb); hum.start();
+  const hum2 = a.createOscillator(); hum2.type = 'sine'; hum2.frequency.value = 400; const hg2 = a.createGain(); hg2.gain.value = .05; hum2.connect(hg2).connect(bulb); hum2.start();
+  const wob = a.createOscillator(), wg = a.createGain(); wob.frequency.value = .6; wg.gain.value = .05; wob.connect(wg).connect(hg.gain); wob.start();
   amb = {master, target:-1, fan: fanGain, fanTarget:-1, blade, puff, bulb, bulbTarget:-1};
 }
 setInterval(() => {   // żarówka czasem trzeszczy
   if (!amb || state.muted || isPaused() || blackout.on || Math.random() > .18) return;
-  withBus(bus.amb, () => { noise(.02, 5200, .03); if (Math.random() < .4) setTimeout(() => noise(.015, 6400, .025), 60); });
+  withBus(bus.amb, () => { noise(.025, 5200, .09); if (Math.random() < .4) setTimeout(() => noise(.02, 6400, .07), 60); });
 }, 1500);
 function ambientLevel(){
   if (!amb || !ac) return;
