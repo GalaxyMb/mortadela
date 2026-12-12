@@ -1,5 +1,5 @@
 // Zmieniaj numer wersji przy każdej aktualizacji gry — telefon wtedy pobierze nowe pliki.
-const VERSION = 'mortadela-v16';
+const VERSION = 'mortadela-v17';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES))));
 self.addEventListener('activate', e => e.waitUntil(

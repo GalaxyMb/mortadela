@@ -3083,11 +3083,11 @@ function cutCredits(){
   $('cutText').className = 'cutText'; $('cutText').textContent = '';
   const box = document.createElement('div'); box.className = 'credits';
   box.innerHTML = `<h3>mortadela.exe</h3><p>przetrwałeś tryb trudny</p><br>
-    <p class="dim">pomysł i projekt</p><p>GalaxyMb</p><br>
-    <p class="dim">kod</p><p>GalaxyMb i Claude</p><br>
+    <p class="dim">pomysł</p><p>Tymek i Maciek</p><br>
+    <p class="dim">kod</p><p>Tymek</p><br>
     <p class="dim">w rolach głównych</p><p>Mortadelon</p><p>zjadacze</p><p>Zwisak</p><p>pan Mietek</p><p>Zbyszek</p><br>
     <p class="dim">twoje noce</p><p>kliknięcia: ${fmt(s.clicks)}</p><p>przegnani zjadacze: ${fmt(s.eventsSurvived)}</p><p>jumpscare: ${fmt(s.jumpscares)}</p><br>
-    <p class="gold">dziękujemy za grę</p><br><p class="dim">...ale on wciąż jest trochę głodny.</p>`;
+    <p class="gold">dziękujemy za grę</p>`;
   $('cutStage').innerHTML = ''; $('cutStage').appendChild(box);
   [392, 349, 330, 262].forEach((f, i) => setTimeout(() => tone(f, 1.6, .1), i * 1800));
 }
