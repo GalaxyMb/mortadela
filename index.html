@@ -604,23 +604,9 @@ body.hats .hat{display:inline}
     <button class="btn" id="btnCards">moje karty</button>
     <button class="btn" id="btnStats">statystyki</button>
     <button class="btn" id="btnAch">osiągnięcia</button>
+    <button class="btn" id="btnSound">dźwięki</button>
+    <button class="btn" id="btnSave">wybór zapisu</button>
     <button class="btn" id="helpBtn">pomoc</button>
-    <button class="btn" id="mute">wszystkie dźwięki: wł.</button>
-    <div class="vols">
-      <label>głośność ogólna <b id="vMasterV">80</b><input type="range" min="0" max="100" step="5" id="vMaster"></label>
-      <label>kliknięcia <b id="vClickV">100</b><input type="range" min="0" max="100" step="5" id="vClick"></label>
-      <label>lodówka i żarówka <b id="vAmbV">100</b><input type="range" min="0" max="100" step="5" id="vAmb"></label>
-    </div>
-    <button class="btn" id="critSnd">dźwięk krytyka: wł.</button>
-    <p class="muted" style="text-align:center;margin:0">Wenty, drzwi, wiatrak i potwory słychać zawsze — reguluje je tylko głośność ogólna.</p>
-    <button class="btn" id="btnCloud">zapisz w chmurze</button>
-    <p class="cloud" id="cloud">chmura: łączę...</p>
-    <div id="fbBox" hidden>
-      <button class="btn" id="fbLogin">zaloguj przez Google — 3 sloty w chmurze</button>
-      <div id="fbSlots" hidden></div>
-      <button class="btn" id="fbLogout" hidden>wyloguj</button>
-      <p class="cloud" id="fbStatus">bez logowania: 1 zapis na tym urządzeniu</p>
-    </div>
     <button class="btn danger" id="btnHard" hidden>tryb trudny</button>
     <button class="btn danger" id="btnEndless" hidden>tryb nieskończony</button>
     <div id="secretOpts" hidden>
@@ -629,6 +615,38 @@ body.hats .hat{display:inline}
       <button class="btn gold" id="btnTitle" style="width:100%;margin-top:8px">tytuł: 6 nocy u Mamona</button>
     </div>
     <button class="btn danger" id="reset">zacznij od nowa</button>
+  </div>
+</div></div>
+
+<div class="overlay" id="ovSound"><div class="modal">
+  <button class="close" data-back>×</button>
+  <h2>dźwięki</h2>
+  <div class="menu">
+    <button class="btn" id="mute">wszystkie dźwięki: wł.</button>
+    <div class="vols">
+      <label>głośność ogólna <b id="vMasterV">80</b><input type="range" min="0" max="100" step="5" id="vMaster"></label>
+      <label>kliknięcia <b id="vClickV">100</b><input type="range" min="0" max="100" step="5" id="vClick"></label>
+      <label>lodówka i żarówka <b id="vAmbV">100</b><input type="range" min="0" max="100" step="5" id="vAmb"></label>
+    </div>
+    <button class="btn" id="critSnd">dźwięk krytyka: wł.</button>
+    <p class="muted" style="text-align:center;margin:0">Wenty, drzwi, wiatrak i potwory słychać zawsze — reguluje je tylko głośność ogólna.</p>
+    <button class="btn gold" data-back>wróć</button>
+  </div>
+</div></div>
+
+<div class="overlay" id="ovSave"><div class="modal">
+  <button class="close" data-back>×</button>
+  <h2>wybór zapisu</h2>
+  <div class="menu">
+    <button class="btn" id="btnCloud">zapisz w chmurze</button>
+    <p class="cloud" id="cloud">chmura: łączę...</p>
+    <div id="fbBox" hidden>
+      <button class="btn" id="fbLogin">zaloguj przez Google — 3 sloty w chmurze</button>
+      <div id="fbSlots" hidden></div>
+      <button class="btn" id="fbLogout" hidden>wyloguj</button>
+      <p class="cloud" id="fbStatus">bez logowania: 1 zapis na tym urządzeniu</p>
+    </div>
+    <button class="btn gold" data-back>wróć</button>
   </div>
 </div></div>
 
@@ -777,7 +795,7 @@ body.hats .hat{display:inline}
   <div class="help-step"><b>Zgaszone światło:</b> czasem żarówka gaśnie na kilka sekund. Widać wtedy tylko jego oczy, a karmienie jest niemożliwe.</div>
   <div class="help-step"><b>Złota mortadela:</b> czasem na ekranie pojawi się złoty plasterek. Kliknij go, zanim zniknie — bonus.</div>
   <div class="help-step"><b>Krytyk:</b> niektóre kliknięcia są krytyczne (7×). Szansa rośnie z każdym tępym nożem.</div>
-  <div class="help-step"><b>Pauza:</b> przycisk pauzy w prawym górnym rogu (albo Esc / P). Tam też są statystyki, osiągnięcia, dźwięk i zapis w chmurze.</div>
+  <div class="help-step"><b>Pauza:</b> przycisk pauzy w prawym górnym rogu (albo Esc / P). Tam też są statystyki, osiągnięcia, „dźwięki” i „wybór zapisu”.</div>
   <div class="help-step"><b>Zły went:</b> jeśli zajrzysz do pustego wentu, gdy zjadacz idzie gdzie indziej, on przyspiesza — jego następny krok przyjdzie od razu. Każdy zjadacz przyspiesza tylko raz.</div>
   <div class="help-step"><b>Sklep u Zbyszka:</b> po rebirthcie i wyborze karty odwiedzasz budkę Zbyszka (tylko wtedy — z menu pauzy nie da się do niego wejść). Za punkty z nocy kupujesz jedzenie, które działa na zawsze: więcej za klik, wolniejszy głód, plasterki na start nocy i inne.</div>
   <div class="help-step"><b>Wybór nocy i karty:</b> w menu pauzy możesz wrócić do każdej nocy, do której doszedłeś, i zobaczyć swoje karty. Zjadacz czasem (25%) wraca do tego samego wentu, z którego go przegoniłeś. Po ukończeniu trybu trudnego odblokujesz <b>tryb nieskończony</b>: nie ma w nim rebirthu — za każdy próg plasterków (100 mln, 300 mln, 1 mld…) dostajesz nową kartę. Trudność jest stała.</div>
@@ -2101,6 +2119,9 @@ function openOverlay(id){ document.querySelectorAll('.overlay.on').forEach(o => 
   if (id === 'ovPause'){ $('btnNights').hidden = !!state.endless; $('btnEndless').hidden = !state.endlessUnlocked || state.endless; $('secretOpts').hidden = !state.achievements.party && !state.konami; $('btnHats').hidden = !state.achievements.party; $('btnTitle').hidden = !state.konami; $('btnTitle').textContent = 'tytuł: ' + (state.altTitle !== false ? '6 nocy u Mamona' : 'mortadela.exe'); $('btnHats').textContent = 'czapeczki urodzinowe: ' + (state.hats !== false ? 'wł.' : 'wył.'); $('btnHard').hidden = !state.hardUnlocked; if (!hardArmed) $('btnHard').textContent = state.hard ? 'wróć do trybu normalnego' : 'tryb trudny'; } $(id).classList.add('on'); syncPause(); if (id==='ovStats') renderStats(); if (id==='ovAch') renderAchGrid(); if (id==='ovPrestige') renderPrestige(); }
 function closeAllOverlays(){ document.querySelectorAll('.overlay.on').forEach(o => o.classList.remove('on')); syncPause(); }
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeAllOverlays));
+document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => openOverlay('ovPause')));
+$('btnSound').addEventListener('click', () => openOverlay('ovSound'));
+$('btnSave').addEventListener('click', () => openOverlay('ovSave'));
 document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o && o.id !== 'ovCards' && o.id !== 'ovEnd'){ o.classList.remove('on'); syncPause(); } }));
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 $('pauseBtn').addEventListener('click', () => openOverlay('ovPause'));
