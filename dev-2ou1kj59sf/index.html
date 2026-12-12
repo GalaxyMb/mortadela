@@ -2130,11 +2130,28 @@ function startAmbient(){
 }
 // Żarówka żyje: głośność ciągle lekko pływa, czasem na chwilę przygasa, a statecznik pstryka seriami
 function bulbOn(){ return amb && amb.bulbTarget === 1 && !state.muted && !isPaused() && !blackout.on; }
+function bulbZzt(){   // „krzzt”: elektryczne trzeszczenie z buczeniem, światło mruga kilka razy
+  const a = audio(); if (!a) return;
+  const dur = .18 + Math.random()*.32, t = a.currentTime;
+  const len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+  let on = 0;
+  for (let i = 0; i < len; i++){ if (Math.random() < .004) on = Math.random() < .6 ? 1 : 0; d[i] = (Math.random()*2 - 1) * (on ? 1 : .15) * Math.min(1, (len - i) / (len * .2)); }
+  const src = a.createBufferSource(); src.buffer = buf;
+  const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800 + Math.random()*1400; bp.Q.value = .9;
+  const g = a.createGain(); g.gain.value = .07;
+  const buzz = a.createOscillator(); buzz.type = 'sawtooth'; buzz.frequency.value = 100; const bg = a.createGain(); bg.gain.setValueAtTime(0, t); bg.gain.linearRampToValueAtTime(.05, t + .03); bg.gain.linearRampToValueAtTime(0, t + dur);
+  const out = bus.amb || a.destination;
+  src.connect(bp).connect(g).connect(out); buzz.connect(bg).connect(out);
+  src.start(t); buzz.start(t); buzz.stop(t + dur + .05);
+  const sc = document.getElementById('scene'); let k = 0;
+  const fl = setInterval(() => { if (!sc) return; sc.classList.toggle('bulbDip'); if (++k > 3 + Math.floor(Math.random()*3)){ clearInterval(fl); sc.classList.remove('bulbDip'); } }, 45 + Math.random()*40);
+}
 function bulbTick(){ withBus(bus.amb, () => noise(.006, 2400 + Math.random()*1800, .05 + Math.random()*.04)); }
 (function bulbLife(){
   if (bulbOn()){
     const r = Math.random(), g = amb.bulb.gain, t = ac.currentTime;
-    if (r < .08){   // przygaśnięcie: dźwięk i światło na moment słabną, pstryk
+    if (r < .05) bulbZzt();
+    else if (r < .11){   // przygaśnięcie: dźwięk i światło na moment słabną, pstryk
       g.setTargetAtTime(.25, t, .01); g.setTargetAtTime(1, t + .07 + Math.random()*.08, .03);
       bulbTick(); const sc = document.getElementById('scene'); sc && sc.classList.add('bulbDip'); setTimeout(() => sc && sc.classList.remove('bulbDip'), 90);
     } else if (r < .3){   // seria pstryknięć
