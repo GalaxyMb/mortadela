@@ -449,6 +449,29 @@ body.hats .hat{display:inline}
 .miniText{min-height:2.6em;text-align:center;font-size:20px;color:var(--ink);margin:4px 0}
 .miniPad{display:grid;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin:4px 0}
 .miniPad button{height:48px;background:#141211;border:1px solid #2f2926;color:var(--ink);font-size:20px;touch-action:none;user-select:none;-webkit-user-select:none}
+.overlay.cutOverlay{background:#000;align-items:center;justify-content:center;z-index:9000}
+.cutWrap{width:min(92vw,560px);display:flex;flex-direction:column;align-items:center;gap:10px}
+.cutStage{width:min(92vw,62vh,560px);aspect-ratio:1;position:relative;overflow:hidden;transition:transform 3s ease-in,filter 1.5s,opacity .3s}
+.cutStage svg,.cutStage canvas{width:100%;height:100%;display:block}
+.cutPixel{image-rendering:pixelated}
+.cutStage.dawn{filter:sepia(.5) brightness(1.15) hue-rotate(-15deg)}
+.cutStage.blackout{filter:brightness(0)}
+.cutStage.zoomout{transform:scale(.9);filter:brightness(.8)}
+.cutStage svg{transition:transform 3s ease-in}
+.cutStage.approach svg{transform:scale(1.9) translateY(14%)}
+.cutStage.shake{animation:cutShake .08s infinite}
+@keyframes cutShake{0%{translate:0 0}25%{translate:6px -4px}50%{translate:-5px 5px}75%{translate:4px 3px}}
+.cutStage.whiteout{filter:brightness(6);opacity:0;transition:filter 1.2s,opacity 1.6s}
+.cutText{min-height:3em;text-align:center;font-size:24px;color:var(--ink);margin:0;line-height:1.2}
+.cutText.gold{color:var(--gold)}.cutText.red{color:var(--red)}.cutText.big{font-size:40px;letter-spacing:2px}
+.cutClock{font-size:min(28vw,180px);color:#e8e2d0;text-shadow:0 0 18px #fff6}
+.cutClock.glitch{animation:cutGlitch .1s infinite;color:var(--red)}
+@keyframes cutGlitch{0%{transform:translate(0,0) skewX(0)}50%{transform:translate(-6px,3px) skewX(12deg)}100%{transform:translate(5px,-2px) skewX(-8deg)}}
+.cutSkip{position:fixed;top:12px;right:12px;background:transparent;border:1px solid #444;color:#888;font:inherit;font-size:18px;padding:6px 12px;z-index:9001;cursor:pointer}
+.credits{position:absolute;left:0;right:0;top:100%;text-align:center;animation:credits 20s linear forwards}
+.credits h3{font-size:40px;color:var(--red);font-weight:400;margin:0}
+.credits p{margin:2px 0;font-size:22px;color:var(--ink)}.credits .dim{color:var(--dim);font-size:18px}.credits .gold{color:var(--gold);font-size:28px}
+@keyframes credits{to{transform:translateY(-190%)}}
 .hcap{margin:0 0 6px;text-align:center;color:var(--dim);font-size:16px}
 .hmock{display:flex;gap:6px;padding:10px;width:100%;box-sizing:border-box;flex-wrap:wrap;justify-content:center}
 .hmock .lamp{flex:1;min-width:110px;pointer-events:none}
@@ -822,6 +845,15 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
   <div class="actions"><button class="btn gold" id="cardsNext" disabled>zacznij następną noc</button></div>
 </div></div>
 
+<div class="overlay cutOverlay" id="ovCut">
+  <button class="cutSkip" id="cutSkip">pomiń ›</button>
+  <div class="cutWrap">
+    <div class="cutClock" id="cutClock" hidden></div>
+    <div class="cutStage" id="cutStage"></div>
+    <p class="cutText" id="cutText"></p>
+  </div>
+</div>
+
 <div class="overlay" id="ovEnd"><div class="modal ending">
   <h2 id="endTitle">przetrwałeś sześć nocy.</h2>
   <p class="muted" id="endUnlock">Odblokowałeś tryb trudny: bez ostrzeżeń o wentach i z drzwiami za plecami.</p>
@@ -829,6 +861,7 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
   <p>Za tobą ktoś powoli przeżuwa.</p>
   <p class="muted" id="endStats"></p>
   <div class="actions">
+    <button class="btn" id="endReplay">obejrzyj zakończenie jeszcze raz</button>
     <button class="btn" id="endStay">zostań przy stole</button>
     <button class="btn gold" id="endRestart">zacznij od nocy 1</button>
     <button class="btn danger" id="endHard">tryb trudny</button>
@@ -1625,7 +1658,7 @@ document.addEventListener('keydown', e => {
     keyWait = null; renderKeys(); return;
   }
   if (e.key === 'Escape' || e.key === 'p' || e.key === 'P'){
-    if ($('ovCards').classList.contains('on') || $('ovEnd').classList.contains('on') || $('ovMini').classList.contains('on')) return;
+    if ($('ovCards').classList.contains('on') || $('ovEnd').classList.contains('on') || $('ovMini').classList.contains('on') || $('ovCut').classList.contains('on')) return;
     if (document.querySelector('.overlay.on')) closeAllOverlays(); else openOverlay('ovPause');
     return;
   }
@@ -1831,7 +1864,10 @@ setInterval(() => {
   if (isPaused() || jsBusy) return;
   const now = Date.now();
   if (blackout.on && now > blackout.endAt) endBlackout();
-  else if (!blackout.on && now > blackout.nextAt && state.total >= 300) startBlackout();
+  else if (!blackout.on && now > blackout.nextAt && state.total >= 300){
+    if (hak.on) blackout.nextAt = now + 5000;   // gdy wisi Zwisak, światło nie gaśnie samo (najwyżej chwilę po nim)
+    else startBlackout();
+  }
 }, 250);
 
 // ===== 9b2. ZWISAK (tryb trudny, noc 5+) =====
@@ -2107,7 +2143,7 @@ function doPrestige(){
   if (survived >= 6 && !state.endless){
     state.finished = true; state.hardUnlocked = true;
     if (state.hard) state.endlessUnlocked = true;   // ukończony tryb trudny = tryb nieskończony
-    showEnding();
+    (state.hard ? cutHard : cutNormal)(showEnding);   // najpierw cutscenka, potem ekran końca
   } else { state.night++; playMini(survived, () => showCards(survived)); }   // najpierw minigierka, potem karty
   const mk = modeKey();
   state.maxNights[mk] = Math.max(state.maxNights[mk] || 1, Math.min(state.night, state.endless ? 1e9 : 6));
@@ -2220,6 +2256,7 @@ function showEnding(){
   openOverlay('ovEnd');
 }
 $('endStay').addEventListener('click', closeAllOverlays);
+$('endReplay').addEventListener('click', () => (state.hard ? cutHard : cutNormal)(showEnding));
 $('endRestart').addEventListener('click', () => { startRun(state.hard); closeAllOverlays(); toast('Noc 1. Znowu.', 'gold'); });
 $('endHard').addEventListener('click', () => { startRun(true); closeAllOverlays(); toast('Tryb trudny. Nie odwracaj się.', 'danger'); });
 // Nowa rozgrywka od nocy 1 (normalna albo trudna). Osiągnięcia, statystyki i mnożnik zostają.
@@ -2281,7 +2318,7 @@ function renderKeys(){
 $('btnKeys').addEventListener('click', () => { keyWait = null; renderKeys(); openOverlay('ovKeys'); });
 $('keysReset').addEventListener('click', () => { state.keys = Object.assign({}, KEY_DEF); keyWait = null; save(); renderKeys(); toast('Przywrócono domyślne klawisze', 'gold'); });
 $('btnSave').addEventListener('click', () => openOverlay('ovSave'));
-document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o && o.id !== 'ovCards' && o.id !== 'ovEnd' && o.id !== 'ovMini'){ o.classList.remove('on'); syncPause(); } }));
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o && o.id !== 'ovCards' && o.id !== 'ovEnd' && o.id !== 'ovMini' && o.id !== 'ovCut'){ o.classList.remove('on'); syncPause(); } }));
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 $('pauseBtn').addEventListener('click', () => openOverlay('ovPause'));
 // Wybór nocy: wszystkie, do których doszedłeś w obecnym trybie
@@ -2956,6 +2993,104 @@ document.querySelectorAll('#miniPad [data-d]').forEach(b => {
   b.addEventListener('pointerdown', e => { e.preventDefault(); mini.keys[d] = true; });
   for (const ev2 of ['pointerup','pointerleave','pointercancel']) b.addEventListener(ev2, () => { mini.keys[d] = false; });
 });
+
+// ===== 18e. CUTSCENKI ZAKOŃCZEŃ =====
+// Noc 6 w zwykłym trybie: krótka scena świtu. Noc 6 w trybie trudnym: wielkie zakończenie całej gry z napisami końcowymi.
+const cut = {timers:[], after:null, on:false};
+function cutClone(id){   // kopia prawdziwej grafiki gry + dostęp do jej części
+  const orig = $(id), c = orig.cloneNode(true); c.removeAttribute('id');
+  const get = name => { const o = $(name); if (!o || !orig.contains(o)) return null; const path = []; let n = o;
+    while (n && n !== orig){ path.unshift([...n.parentNode.children].indexOf(n)); n = n.parentNode; }
+    let t = c; for (const i of path) t = t && t.children[i]; return t; };
+  c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+  const dark = get('darkLayer'); if (dark) dark.setAttribute('opacity', '0');
+  return {svg: c, get};
+}
+function cutShow(svg){ const st = $('cutStage'); st.innerHTML = ''; st.className = 'cutStage'; if (svg) st.appendChild(svg); }
+function cutText(t, cls){ const el = $('cutText'); el.className = 'cutText' + (cls ? ' ' + cls : ''); el.textContent = ''; let i = 0;
+  clearInterval(cut.typer); cut.typer = setInterval(() => { el.textContent = t.slice(0, ++i); if (i % 3 === 0) tone(900 + Math.random()*200, .02, .03); if (i >= t.length) clearInterval(cut.typer); }, 38); }
+function cutClock(t){ const el = $('cutClock'); el.hidden = !t; el.textContent = t || ''; }
+function chime(){ [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, .5, .18), i * 260)); }
+function runCut(steps, after){
+  cut.after = after; cut.on = true; cut.timers.forEach(clearTimeout); cut.timers = [];
+  cutShow(null); cutText(''); cutClock('');
+  openOverlay('ovCut');
+  let t = 0;
+  for (const [delay, fn] of steps){ t += delay; cut.timers.push(setTimeout(() => { if (cut.on) fn(); }, t)); }
+  cut.timers.push(setTimeout(cutEnd, t + 400));
+}
+function cutEnd(){
+  if (!cut.on) return;
+  cut.on = false; cut.timers.forEach(clearTimeout); clearInterval(cut.typer); $('cutStage').innerHTML = '';
+  const a = cut.after; cut.after = null; if (a) a();
+}
+$('cutSkip').addEventListener('click', cutEnd);
+
+function cutNormal(after){
+  let R = null;
+  runCut([
+    [300,  () => { cutClock('5:59'); }],
+    [1800, () => { cutClock('6:00'); chime(); }],
+    [2600, () => { cutClock(''); R = cutClone('room'); cutShow(R.svg); $('cutStage').classList.add('dawn'); cutText('Za oknem robi się szaro.'); }],
+    [3200, () => { cutText('Mortadelon odkłada widelec. Jest najedzony.'); const h = R.get('head'); if (h) h.style.transform = 'rotate(-8deg) translateY(6px)'; }],
+    [3000, () => { for (const id of ['p1','p2']){ const p = R.get(id); if (p) p.setAttribute('opacity', '0'); } for (const id of ['s1','s2']){ const s = R.get(id); if (s) s.setAttribute('ry', '1.5'); } cutText('Zasypia.'); }],
+    [2800, () => { cutText('Przeżyłeś sześć nocy.', 'gold'); }],
+    [3200, () => { $('cutStage').classList.add('blackout'); noise(.3, 200, .25); cutText(''); }],
+    [1400, () => { $('cutStage').classList.remove('blackout'); for (const id of ['p1','p2']){ const p = R.get(id); if (p){ p.setAttribute('opacity', '1'); p.setAttribute('fill', '#c41d22'); p.setAttribute('r', '3'); } } for (const id of ['s1','s2']){ const s = R.get(id); if (s) s.setAttribute('ry', '11'); } tone(80, 1.2, .25, 50); cutText('...do jutra.', 'red'); }],
+    [3000, () => {}]
+  ], after);
+}
+function cutHard(after){
+  let R = null, V = null;
+  runCut([
+    [300,  () => { cutClock('5:59'); }],
+    [1600, () => { $('cutClock').classList.add('glitch'); cutClock('5:59'); noise(.6, 3000, .15); }],
+    [1600, () => { $('cutClock').classList.remove('glitch'); cutClock('6:00'); chime(); }],
+    [2600, () => { cutClock(''); V = cutClone('vent'); const e = V.get('ventEyes'); if (e) e.innerHTML = eaterSVG(110, 175, 0.75, true, false) + eaterSVG(195, 168, 0.6, true, false); cutShow(V.svg); $('cutStage').classList.add('zoomout'); cutText('Zjadacze cofają się w głąb szybów.'); for (let i = 0; i < 4; i++) setTimeout(() => sfx.scratch(i % 2 ? 'left' : 'right'), i * 700); }],
+    [3600, () => { R = cutClone('room'); const h = R.get('hak'); if (h){ h.style.transition = 'none'; h.setAttribute('opacity', '1'); } cutShow(R.svg); cutText('Zwisak po raz ostatni patrzy na ciebie z sufitu.'); }],
+    [2800, () => { const h = R.get('hak'); if (h){ h.style.transition = 'transform 2s ease-in, opacity 2s'; h.style.transform = 'translateY(-240px)'; } noise(1.2, 400, .2); cutText('I znika w dziurze.'); }],
+    [3000, () => { cutText('Zostajecie sami. Ty i on.'); }],
+    [2800, () => { const f = R.get('figure'); if (f){ f.style.transition = 'transform 3s ease-in-out'; f.style.transform = 'translateY(-28px) scale(1.06)'; } tone(60, 3, .3, 40); cutText('Mortadelon wstaje od stołu.'); }],
+    [3400, () => { $('cutStage').classList.add('approach'); for (const id of ['p1','p2']){ const p = R.get(id); if (p){ p.setAttribute('fill', '#c41d22'); p.setAttribute('r', '3.2'); } } noise(.5, 120, .3); cutText('Podchodzi bliżej.'); }],
+    [3200, () => { $('cutStage').classList.add('shake'); noise(.8, 900, .35); cutText('DZIĘKUJĘ.', 'red big'); }],
+    [2200, () => { $('cutStage').classList.remove('shake'); cutText('JUŻ NIE JESTEM GŁODNY.', 'red big'); }],
+    [2800, () => { $('cutStage').classList.add('whiteout'); tone(1200, 1.5, .15, 400); cutText(''); }],
+    [1800, () => { cutShow(cutPixelShop()); cutText('Sklep mięsny „U Mietka”. Zamknięty od 1987 roku.'); }],
+    [4200, () => { cutText('Mówią, że w środku wciąż pali się jedna żarówka.'); }],
+    [3800, () => { R = cutClone('room'); const f = R.get('figure'); if (f) f.setAttribute('opacity', '0'); cutShow(R.svg); cutText('Krzesło po drugiej stronie stołu jest puste.'); }],
+    [3600, () => { cutText('Na talerzu leży jeden plasterek.'); }],
+    [3200, () => { cutText('Dla ciebie. Na jutro.', 'gold'); }],
+    [3400, () => { cutShow(null); cutCredits(); }],
+    [21000, () => {}]
+  ], after);
+}
+function cutPixelShop(){   // 8-bitowy sklep z minigierek
+  const cv = document.createElement('canvas'); cv.width = 160; cv.height = 120; cv.className = 'cutPixel';
+  const c = cv.getContext('2d');
+  c.fillStyle = '#05040a'; c.fillRect(0, 0, 160, 120);
+  for (let i = 0; i < 30; i++){ c.fillStyle = '#333'; c.fillRect((i*53)%160, (i*29)%50, 1, 1); }
+  c.fillStyle = '#1a1412'; c.fillRect(30, 40, 100, 70); c.fillStyle = '#2a201d'; c.fillRect(30, 40, 100, 4);
+  c.fillStyle = '#c41d22'; for (let x = 30; x < 130; x += 8) c.fillRect(x, 34, 4, 6);
+  c.fillStyle = '#e6a0a4'; c.font = '9px monospace'; c.fillText('U MIETKA', 58, 54);
+  c.fillStyle = '#0a0808'; c.fillRect(46, 62, 30, 30); c.fillStyle = '#fff3c4'; c.fillRect(60, 70, 2, 3);
+  c.fillStyle = '#3a2e2a'; c.fillRect(86, 62, 22, 48); c.fillStyle = '#777'; c.fillRect(104, 86, 2, 2);
+  c.fillStyle = '#ddd'; c.fillRect(88, 74, 18, 7); c.fillStyle = '#000'; c.font = '6px monospace'; c.fillText('ZAMKN.', 88, 80);
+  c.fillStyle = '#100c0c'; c.fillRect(0, 110, 160, 10);
+  return cv;
+}
+function cutCredits(){
+  const s = state.stats;
+  $('cutText').className = 'cutText'; $('cutText').textContent = '';
+  const box = document.createElement('div'); box.className = 'credits';
+  box.innerHTML = `<h3>mortadela.exe</h3><p>przetrwałeś tryb trudny</p><br>
+    <p class="dim">pomysł i projekt</p><p>GalaxyMb</p><br>
+    <p class="dim">kod</p><p>GalaxyMb i Claude</p><br>
+    <p class="dim">w rolach głównych</p><p>Mortadelon</p><p>zjadacze</p><p>Zwisak</p><p>pan Mietek</p><p>Zbyszek</p><br>
+    <p class="dim">twoje noce</p><p>kliknięcia: ${fmt(s.clicks)}</p><p>przegnani zjadacze: ${fmt(s.eventsSurvived)}</p><p>jumpscare: ${fmt(s.jumpscares)}</p><br>
+    <p class="gold">dziękujemy za grę</p><br><p class="dim">...ale on wciąż jest trochę głodny.</p>`;
+  $('cutStage').innerHTML = ''; $('cutStage').appendChild(box);
+  [392, 349, 330, 262].forEach((f, i) => setTimeout(() => tone(f, 1.6, .1), i * 1800));
+}
 
 // ===== 19. INICJALIZACJA =====
 applyNightStart();
