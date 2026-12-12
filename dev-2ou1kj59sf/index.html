@@ -3247,6 +3247,7 @@ function cutCalm(R){   // w cutscenkach twarz bez śladów głodu (bez żyłek, 
   for (const id of ['p1','p2']){ const q = R.get(id); if (q){ q.setAttribute('fill', '#fff'); q.setAttribute('r', '2.2'); q.removeAttribute('filter'); } }
   for (const id of ['s1','s2']){ const q = R.get(id); if (q){ q.setAttribute('rx', '9'); q.setAttribute('ry', '11'); } }
   const h = R.get('head'); if (h) h.style.transform = '';
+  for (const id of ['fan','tabletOnTable']){ const e = R.get(id); if (e) e.setAttribute('display', 'none'); }   // wiatrak i tablet nie pasują do cutscenki (kopia bez animacji wyglądała na zepsutą)
 }
 function cutShow(svg){ const st = $('cutStage'); st.innerHTML = ''; st.className = 'cutStage'; if (svg) st.appendChild(svg); }
 function cutText(t, cls){ const el = $('cutText'); el.className = 'cutText' + (cls ? ' ' + cls : ''); el.textContent = ''; let i = 0;
@@ -3302,7 +3303,7 @@ function cutHard(after){
     [2800, () => { $('cutStage').classList.add('whiteout'); tone(1200, 1.5, .15, 400); cutText(''); }],
     [1800, () => { cutShow(cutPixelShop()); cutText('Sklep „U Mietka”. Zabity deskami od 1987 roku.'); }],
     [4000, () => { cutText('Wujka Mietka nikt już nie widział. Mówią, że zszedł do piwnicy i nie wrócił.'); }],
-    [4400, () => { R = cutClone('room'); const f = R.get('figure'); if (f) f.setAttribute('opacity', '0'); cutHands(R, 'hide'); cutOneSlice(R); cutShow(R.svg); cutText('Jego krzesło jest puste. Jeszcze ciepłe.'); }],
+    [4400, () => { R = cutClone('room'); cutCalm(R); const f = R.get('figure'); if (f) f.setAttribute('opacity', '0'); cutHands(R, 'hide'); cutOneSlice(R); cutShow(R.svg); cutText('Jego krzesło jest puste. Jeszcze ciepłe.'); }],
     [3400, () => { cutText('Na talerzu został jeden plasterek. Dla ciebie.'); }],
     [3200, () => { cutText('Siadasz.'); noise(.4, 180, .2); $('cutStage').classList.add('blackout'); }],
     // PIERWSZA OSOBA: patrzysz jego oczami
