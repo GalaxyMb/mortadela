@@ -733,7 +733,7 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
 <div class="overlay" id="ovNights"><div class="modal">
   <button class="close" data-close>×</button>
   <h2>wybierz noc</h2>
-  <p class="muted">Możesz wrócić do każdej nocy, do której już doszedłeś. Zapamiętywany jest postęp tylko najdalszej nocy — możesz do niej wrócić tam, gdzie skończyłeś. Wcześniejsze noce zaczynają się od zera. Karty zostają.</p>
+  <p class="muted">Noce trybu normalnego i trudnego są osobno — wróć do każdej, do której doszedłeś (także z trybu nieskończonego). Zapamiętywany jest postęp najdalszej nocy w każdym trybie i cały postęp trybu nieskończonego. Wcześniejsze noce zaczynają się od zera. Karty zostają.</p>
   <div class="nightGrid" id="nightGrid"></div>
   <div class="actions"><button class="btn" data-close>zamknij</button></div>
 </div></div>
@@ -2274,6 +2274,7 @@ function startRun(hard){
 // Tryb nieskończony: wszystkie mechaniki trybu trudnego, noce od 7 bez końca
 function startEndless(){
   state.hard = true; state.endless = true; state.night = 7; state.finished = false; state.endlessEarned = 0; state.endlessCards = 0;
+  if (state.nightSaves) delete state.nightSaves.e;   // nowy tryb nieskończony od zera
   closeDoor(); resetNight();
 }
 $('endEndless').addEventListener('click', () => { startEndless(); closeAllOverlays(); toast('Tryb nieskończony. Bez końca.', 'danger'); });
@@ -2310,7 +2311,7 @@ document.querySelectorAll('.multbtn').forEach(b => {
 // ===== 16. MODALE =====
 function openOverlay(id){ document.querySelectorAll('.overlay.on').forEach(o => o.classList.remove('on'));
   if (id === 'ovHelp'){ $('helpHard').hidden = !state.hardUnlocked; $('helpHardTeaser').hidden = !!state.hardUnlocked; setTimeout(buildHelp, 30); }
-  if (id === 'ovPause'){ $('btnNights').hidden = !!state.endless; $('btnEndless').hidden = !state.endlessUnlocked || state.endless; $('secretOpts').hidden = !state.achievements.party && !state.konami; $('btnHats').hidden = !state.achievements.party; $('btnTitle').hidden = !state.konami; $('btnTitle').textContent = 'tytuł: ' + (state.altTitle !== false ? '6 nocy u Mamona' : 'mortadela.exe'); $('btnHats').textContent = 'czapeczki urodzinowe: ' + (state.hats !== false ? 'wł.' : 'wył.'); $('btnHard').hidden = !state.hardUnlocked; if (!hardArmed) $('btnHard').textContent = state.hard ? 'wróć do trybu normalnego' : 'tryb trudny'; } $(id).classList.add('on'); syncPause(); if (id==='ovStats') renderStats(); if (id==='ovAch') renderAchGrid(); if (id==='ovPrestige') renderPrestige(); }
+  if (id === 'ovPause'){ $('btnNights').hidden = false; $('btnEndless').hidden = !state.endlessUnlocked || state.endless; $('secretOpts').hidden = !state.achievements.party && !state.konami; $('btnHats').hidden = !state.achievements.party; $('btnTitle').hidden = !state.konami; $('btnTitle').textContent = 'tytuł: ' + (state.altTitle !== false ? '6 nocy u Mamona' : 'mortadela.exe'); $('btnHats').textContent = 'czapeczki urodzinowe: ' + (state.hats !== false ? 'wł.' : 'wył.'); $('btnHard').hidden = !state.hardUnlocked; if (!hardArmed) $('btnHard').textContent = state.hard ? 'wróć do trybu normalnego' : 'tryb trudny'; } $(id).classList.add('on'); syncPause(); if (id==='ovStats') renderStats(); if (id==='ovAch') renderAchGrid(); if (id==='ovPrestige') renderPrestige(); }
 function closeAllOverlays(){ document.querySelectorAll('.overlay.on').forEach(o => o.classList.remove('on')); syncPause(); }
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeAllOverlays));
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => openOverlay('ovPause')));
@@ -2329,28 +2330,45 @@ document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
 $('pauseBtn').addEventListener('click', () => openOverlay('ovPause'));
 // Wybór nocy: wszystkie, do których doszedłeś w obecnym trybie
-function renderNights(){
-  const mk = modeKey(), max = state.maxNights[mk] || 1, first = state.endless ? 7 : 1, last = state.endless ? Math.max(max, 7) : 6;
-  let html = '';
-  for (let n = first; n <= last; n++){
-    html += `<button data-n="${n}" class="${n === state.night ? 'cur' : ''}" ${n > max ? 'disabled' : ''}>noc ${n}${n > max ? ' 🔒' : ''}</button>`;
+// Wybór nocy: osobno tryb normalny i trudny (oraz powrót do nieskończonego) — działa z każdego trybu
+function nightSnapshot(){
+  const mk = modeKey(), maxN = state.maxNights[mk] || 1;
+  state.nightSaves = state.nightSaves || {};
+  // zapamiętaj postęp najdalszej nocy (w nieskończonym: zawsze, razem z progiem kart)
+  if (state.endless) state.nightSaves.e = {night: 7, fed: state.fed, total: state.total, owned: Object.assign({}, state.owned), lampLv: Object.assign({}, state.lampLv), battery: state.battery, endlessEarned: state.endlessEarned, endlessCards: state.endlessCards};
+  else if (state.night === maxN) state.nightSaves[mk] = {night: maxN, fed: state.fed, total: state.total, owned: Object.assign({}, state.owned), lampLv: Object.assign({}, state.lampLv), battery: state.battery};
+}
+function goNight(mode, target){
+  if (hak.on){ toast('Nie teraz — Zwisak patrzy.', 'danger'); return; }
+  const same = (mode === 'e' && state.endless) || (!state.endless && target === state.night && (mode === 'h') === !!state.hard);
+  if (same){ closeAllOverlays(); return; }
+  nightSnapshot();
+  state.hard = mode !== 'n'; state.endless = mode === 'e'; state.night = mode === 'e' ? 7 : target; state.finished = false;
+  closeDoor(); resetNight();
+  const ns = state.nightSaves[mode], maxN = state.maxNights[mode] || 1;
+  const saved = ns && (mode === 'e' || (ns.night === target && target === maxN)) ? ns : null;
+  if (saved){
+    Object.assign(state, {fed: saved.fed, total: saved.total, owned: saved.owned, lampLv: saved.lampLv, battery: saved.battery});
+    if (mode === 'e'){ state.endlessEarned = saved.endlessEarned || 0; state.endlessCards = saved.endlessCards || 0; }
   }
+  save(); render(); closeAllOverlays();
+  toast((mode === 'e' ? 'Tryb nieskończony' : (mode === 'h' ? 'Trudny — noc ' : 'Noc ') + state.night) + (saved ? ' — wczytano zapis' : ''), mode === 'n' ? 'gold' : 'danger');
+}
+function renderNights(){
+  const row = (mode, label) => {
+    const max = state.maxNights[mode] || 1;
+    let h = `<h3 class="helpH" style="grid-column:1/-1;margin:8px 0 0">${label}</h3>`;
+    for (let n = 1; n <= 6; n++){
+      const cur = !state.endless && n === state.night && (mode === 'h') === !!state.hard;
+      h += `<button data-m="${mode}" data-n="${n}" class="${cur ? 'cur' : ''}" ${n > max ? 'disabled' : ''}>noc ${n}${n > max ? ' 🔒' : ''}</button>`;
+    }
+    return h;
+  };
+  let html = row('n', 'tryb normalny');
+  if (state.hardUnlocked) html += row('h', 'tryb trudny');
+  if (state.endlessUnlocked) html += `<h3 class="helpH" style="grid-column:1/-1;margin:8px 0 0">tryb nieskończony</h3><button data-m="e" data-n="7" style="grid-column:1/-1" class="${state.endless ? 'cur' : ''}">${state.endless ? 'grasz teraz' : 'wróć do nieskończonego'}</button>`;
   $('nightGrid').innerHTML = html;
-  $('nightGrid').querySelectorAll('button[data-n]').forEach(b => b.addEventListener('click', () => {
-    const target = +b.dataset.n;
-    if (target === state.night){ closeAllOverlays(); return; }
-    // Zapamiętywany jest tylko postęp NAJDALSZEJ nocy (tej, do której doszedłeś). Wcześniejsze noce zawsze od zera.
-    const mk = modeKey(), maxN = state.maxNights[mk] || 1;
-    state.nightSaves = state.nightSaves || {};
-    if (state.night === maxN) state.nightSaves[mk] = {night: maxN, fed: state.fed, total: state.total, owned: Object.assign({}, state.owned), lampLv: Object.assign({}, state.lampLv), battery: state.battery};
-    state.night = target; state.finished = false;
-    closeDoor(); resetNight();
-    const ns = state.nightSaves[mk];
-    const saved = ns && ns.night === target && target === maxN ? ns : null;
-    if (saved){ Object.assign(state, {fed: saved.fed, total: saved.total, owned: saved.owned, lampLv: saved.lampLv, battery: saved.battery}); }
-    save(); render(); closeAllOverlays();
-    toast('Noc ' + state.night + (saved ? ' — wczytano zapis tej nocy' : ''), 'gold');
-  }));
+  $('nightGrid').querySelectorAll('button[data-m]').forEach(b => b.addEventListener('click', () => goNight(b.dataset.m, +b.dataset.n)));
 }
 $('btnNights').addEventListener('click', () => { openOverlay('ovNights'); renderNights(); });
 // Moje karty
