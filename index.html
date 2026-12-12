@@ -943,7 +943,7 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
   <div class="help-step">Gra ma <b>6 nocy</b>. Każda ma cel: łącznie skrojone plasterki (1 mln, 3 mln, 10 mln, 30 mln, 100 mln, 300 mln). Po osiągnięciu celu możesz zrobić <b>rebirth</b> — zaczynasz następną noc od zera.</div>
   <div class="help-step">Za noc dostajesz <b>punkty</b> — każdy daje na zawsze <b>+2% produkcji</b>. Potem wybierasz <b>1 z 3 kart</b> z bonusem na stałe (pozostałe zobaczysz, ale przepadają). Swoje karty zobaczysz w pauzie → „moje karty”.</div>
   <div class="help-step"><b>Minigierki:</b> po rebirthcie z nocy 1–5 grasz krótką 8-bitową scenkę, która odkrywa kawałek historii Mortadelona. Ruch strzałkami/WASD albo przyciskami na ekranie. Ukończenie daje <b>+1 punkt</b>. Można pominąć, ale wtedy bez nagrody.</div>
-  <div class="help-step"><b>Minigierki w trybie trudnym ☠:</b> zupełnie inne i dużo trudniejsze — gonią cię potwory, jest limit czasu, ciemność i Zwisak. <b>Śmierć kończy minigierkę</b> — nie da się jej powtórzyć i nie dostajesz nagrody. Ukończenie daje <b>+2 punkty</b>. Przed wielkim zakończeniem czeka cię jeszcze jedna: stół, przy którym ruszasz się tylko, gdy on ma zamknięte oczy.</div>
+  <div class="help-step"><b>Minigierki w trybie trudnym ☠:</b> zupełnie inne i dużo trudniejsze — gonią cię potwory, jest limit czasu, ciemność i Zwisak. Po śmierci możesz <b>spróbować jeszcze raz</b> (albo pominąć bez nagrody). W ciemności słychać bicie serca, gdy potwór jest blisko. Ukończenie daje <b>+2 punkty</b>. Przed wielkim zakończeniem czeka cię jeszcze jedna: stół, przy którym ruszasz się tylko, gdy on ma zamknięte oczy.</div>
   <div class="help-step">W pauzie → „wybierz noc” wrócisz do każdej nocy, do której doszedłeś. Zapamiętywany jest postęp tylko najdalszej nocy.</div>
 
   <h3 class="helpH" id="h-zbyszek">9. Budka u Zbyszka</h3>
@@ -2964,10 +2964,11 @@ function miniLoad(L){
   mini.need = L.map.join('').split('m').length - 1; mini.fuseNeed = L.map.join('').split('f').length - 1;
   if (L.win === 'switch' && !L.dark) mini.light = false;   // zwykła piwnica: ciemno, zwykły krąg światła
   mini.map.forEach((r, y) => { for (let x = 0; x < MW; x++) if (r[x] === 'P'){ mini.px = x*MT + 1; mini.py = y*MT + 1; miniSet(x, y, '.'); } });
-  for (const [x, y, step, delay] of (L.en || [])) mini.en.push({x, y, step, next: now + delay});
+  for (const [x, y, step, delay] of (L.en || [])) mini.en.push({x, y, step, delay0: delay, next: Infinity});
   mini.timeLeft = L.time || 0;
   mini.look = false; mini.lookAt = now + 2500;
   mini.hz = L.hazard ? {tiles: [], phase: 'idle', until: now + 1500} : null;
+  mini.started = false; mini.beatAt = 0;   // minigierka rusza dopiero po pierwszym naciśnięciu sterowania
   $('miniTitle').textContent = (mini.hard ? '☠ ' : '') + L.title;
   $('miniText').textContent = L.goal;
   $('miniNext').hidden = true;
@@ -2990,15 +2991,23 @@ function miniDie(why){
   if (mini.dead || mini.done) return;
   mini.dead = true; mini.deadAt = performance.now();
   sfx.scream ? sfx.scream() : noise(.8, 900, .5);
-  $('miniText').textContent = why + ' NIE ŻYJESZ. Nie da się tego powtórzyć.';
-  $('miniNext').hidden = false; $('miniNext').textContent = 'dalej (bez nagrody)';
-  $('miniSkip').hidden = true;
+  $('miniText').textContent = why + ' NIE ŻYJESZ.';
+  $('miniNext').hidden = false; $('miniNext').textContent = 'spróbuj jeszcze raz';
 }
 function miniStep(t){
   if (!mini.on) return;
   const dt = Math.min(0.05, (t - (mini.last || t)) / 1000); mini.last = t;
   const L = mini.lv;
-  if (!mini.done && !mini.dead){
+  if (!mini.started && !mini.done && !mini.dead){
+    const k = mini.keys;
+    if (k.l || k.r || k.u || k.d){
+      mini.started = true;
+      for (const e of mini.en) e.next = t + (e.delay0 || 2000);
+      if (mini.hz) mini.hz.until = t + 1200;
+      mini.lookAt = t + 2500;
+    }
+  }
+  if (mini.started && !mini.done && !mini.dead){
     const k = mini.keys, sp = 42 * dt;
     const dx = (k.r ? 1 : 0) - (k.l ? 1 : 0), dy = (k.d ? 1 : 0) - (k.u ? 1 : 0);
     const ox = mini.px, oy = mini.py;
@@ -3012,6 +3021,10 @@ function miniStep(t){
     for (const e of mini.en){
       if (t > e.next){ miniBFS(e); e.next = t + e.step; }
       if (Math.abs(e.x*MT + 4 - (mini.px+3)) < 6 && Math.abs(e.y*MT + 4 - (mini.py+3)) < 6) miniDie('Złapał cię.');
+    }
+    if (L.dark && mini.en.length && !mini.dead){   // w ciemności słychać, że jest blisko: bicie serca coraz szybsze i głośniejsze
+      const d = Math.min(...mini.en.map(e => Math.hypot(e.x*MT + 4 - (mini.px+3), e.y*MT + 4 - (mini.py+3)) / MT));
+      if (d < 7 && t > mini.beatAt){ const f = 1 - d / 7; tone(52, .14, .12 + f*.35, 40); setTimeout(() => tone(46, .12, .08 + f*.28, 36), 140); mini.beatAt = t + 260 + d*170; }
     }
     if (L.look && !mini.dead){
       if (t > mini.lookAt){ mini.look = !mini.look; mini.lookAt = t + (mini.look ? 1300 + Math.random()*1700 : 1500 + Math.random()*2000); if (mini.look) tone(70, .5, .2, 50); }
@@ -3115,6 +3128,7 @@ function miniDraw(t){
   }
   if (mini.done && L.win === 'collect' && mini.endIdx >= 1 && mini.endIdx < 3){ c.fillStyle = '#000'; c.fillRect(0, 0, 160, 120); c.fillStyle = '#c41d22'; c.fillRect(76, 50, 3, 2); c.fillRect(84, 50, 3, 2); }
   if (mini.timeLeft > 0 && !mini.done){ c.fillStyle = mini.timeLeft < 8 ? '#ff3b3b' : '#e8c45a'; c.font = '8px monospace'; c.fillText(Math.ceil(mini.timeLeft) + 's', 3, 9); }
+  if (!mini.started && !mini.done && !mini.dead){ c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(0, 50, 160, 22); c.fillStyle = Math.floor(t/500)%2 ? '#e8c45a' : '#fff3b8'; c.font = '8px monospace'; c.textAlign = 'center'; c.fillText('ruszaj się, aby zacząć', 80, 64); c.textAlign = 'left'; }
   if (mini.dead){
     const a = Math.min(1, (performance.now() - mini.deadAt) / 250);
     c.fillStyle = `rgba(80,0,0,${0.85*a})`; c.fillRect(0, 0, 160, 120);
@@ -3143,7 +3157,7 @@ function miniClose(reward){
   const a = mini.after; mini.after = null; if (a) a();
 }
 $('miniNext').addEventListener('click', () => {
-  if (mini.dead){ miniClose(false); return; }   // śmierć: bez powtórki
+  if (mini.dead){ miniLoad(mini.lv); return; }   // śmierć: od nowa (odradzanie)
   if (!mini.done) return;
   mini.endIdx++;
   if (mini.endIdx < mini.lv.end.length){ $('miniText').textContent = mini.lv.end[mini.endIdx]; if (mini.endIdx === mini.lv.end.length - 1) $('miniNext').textContent = 'zakończ (+' + (mini.hard ? 2 : 1) + ' pkt)'; noise(.15, 500, .15); }
