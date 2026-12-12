@@ -659,6 +659,7 @@ body.hats .hat{display:inline}
     <button class="btn" id="btnImport" hidden>importuj zapis (kod)</button>
     <div id="importBox" class="iobox" hidden>
       <textarea id="importTxt" placeholder="wklej tutaj kod zapisu"></textarea>
+      <button class="btn gold" id="importGo">importuj</button>
       <p class="cloud" id="importMsg"></p>
       <div id="importTargets"></div>
     </div>
@@ -2584,7 +2585,7 @@ function renderImportTargets(){
   const targets = fb.user && fb.ready
     ? [1,2,3].map(n => ({id: 's' + n, name: 'SLOT ' + n, used: !!fb.slots[n], info: slotLabel(fb.slots[n])}))
     : [{id: 'local', name: 'TO URZĄDZENIE', used: localHasSave(), info: localHasSave() ? slotLabel(state) : 'pusty'}];
-  box.innerHTML = '<p class="muted">Gdzie wczytać ten zapis?</p>' + targets.map(t =>
+  box.innerHTML = '<p class="cloud" style="color:var(--gold)">Wybierz, gdzie wczytać ten zapis:</p>' + targets.map(t =>
     `<button class="slotbtn" data-t="${t.id}" data-used="${t.used ? 1 : 0}"><span>${t.name}</span><small>${t.info}</small></button>`).join('');
   box.querySelectorAll('.slotbtn').forEach(b => b.addEventListener('click', () => {
     const t = targets.find(x => x.id === b.dataset.t);
@@ -2610,13 +2611,20 @@ async function doImport(target){
   }
   importData = null; $('importTxt').value = ''; $('importMsg').textContent = ''; $('importBox').hidden = true; renderImportTargets();
 }
-$('btnImport').addEventListener('click', () => { const b = $('importBox'); b.hidden = !b.hidden; if (!b.hidden) $('importTxt').focus(); });
-$('importTxt').addEventListener('input', () => {
+$('btnImport').addEventListener('click', () => { const b = $('importBox'); b.hidden = false; $('importTxt').focus(); });
+function checkImport(){
   const v = $('importTxt').value.trim();
   importData = v ? codeToSave(v) : null;
   $('importMsg').textContent = !v ? '' : importData ? 'kod poprawny: ' + slotLabel(importData) : 'to nie jest poprawny kod zapisu';
   $('importMsg').classList.toggle('bad', !!v && !importData);
   renderImportTargets();
+}
+$('importTxt').addEventListener('input', checkImport);
+$('importTxt').addEventListener('paste', () => setTimeout(checkImport, 50));
+$('importGo').addEventListener('click', () => {
+  checkImport();
+  if (!$('importTxt').value.trim()){ $('importMsg').textContent = 'najpierw wklej kod zapisu'; $('importMsg').classList.add('bad'); return; }
+  if (importData) $('importTargets').scrollIntoView({behavior: 'smooth', block: 'center'});   // pokaż wybór miejsca
 });
 if (FB_ON) $('btnImport').hidden = false;
 
