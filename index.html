@@ -822,7 +822,7 @@ body.hats .hat{display:inline}
     <h3 class="helpH">Tryb trudny — co pojawia się w której nocy</h3>
     <div class="nightRow"><b>Noc 1</b><span>Jak w zwykłej grze. Wenty ostrzegają, nie ma drzwi.</span></div>
     <div class="nightRow"><b>Noc 2</b><span><b>Wiatrak</b> na stole szumi i zagłusza dźwięki. Pojawiają się też <b>fałszywe dźwięki</b> — drapanie albo stukanie tam, gdzie nikogo nie ma. <b>Wenty przestają ostrzegać</b> — nie ma napisu ani migających przycisków. Słuchaj: drapanie = lewy went, stukanie w blachę = prawy. Wiatrak milknie tylko przy zgaszonym świetle.</span></div>
-    <div class="nightRow"><b>Noc 3</b><span><b>Drzwi za tobą</b> (przycisk „drzwi” albo strzałka w dół). Coś w nie puka. Najpierw dotknij drzwi, żeby je uchylić — dopiero wtedy działa latarka. Otwieranie pustych drzwi jest bezpieczne. Gdy ktoś stoi tuż za nimi, w świetle pod drzwiami widać jego stopy.</span></div>
+    <div class="nightRow"><b>Noc 3</b><span><b>Drzwi za tobą</b> (przycisk „drzwi” albo strzałka w dół). Coś w nie puka. Najpierw dotknij drzwi, żeby je uchylić — dopiero wtedy działa latarka. Drzwi zostają otwarte, dopóki patrzysz na nie — zamykają się, gdy zmienisz widok. Otwieranie pustych drzwi jest bezpieczne. Gdy ktoś stoi tuż za nimi, w świetle pod drzwiami widać jego stopy.</span></div>
     <div class="nightRow"><b>Noc 4</b><span><b>Bezpieczniki.</b> Zgaszone światło nie wraca samo. Bezpiecznik (szara skrzynka „PRĄD” z migającą diodą) jest losowo w lewym wencie, prawym wencie albo przy drzwiach po twojej stronie. Dotknij go, żeby włączyć światło.</span></div>
     <div class="nightRow"><b>Noc 5</b><span><b>Zwisak</b> zwiesza się z sufitu za postacią co 30 s – 2 min. Na tablecie masz 20 s na wybór: <i>wiatrak na full</i> (przez minutę głośniej), <i>zatnij drzwi</i> (przez 3 min trzeba je szarpnąć 3 razy, a zjadacze częściej przychodzą drzwiami) albo <i>oddaj mięso</i> (−25% plasterków). Jeśli nic nie wybierzesz — rozbija żarówkę i szukasz bezpiecznika.</span></div>
     <div class="nightRow"><b>Noc 6</b><span>Wszystkie potwory przychodzą częściej (o 40%): zjadacze, gaśnięcie światła i Zwisak.</span></div>
@@ -1485,7 +1485,7 @@ function openDoor(){
     hak.doorTaps = 0;
   }
   doorOpen = true; $('doorPanel').classList.add('open'); $('doorHint').textContent = ''; sfx.creak();
-  clearTimeout(doorTimer); doorTimer = setTimeout(closeDoor, 3000);
+  clearTimeout(doorTimer);   // drzwi zostają otwarte, dopóki nie zmienisz widoku (setView je zamyka)
   drawVentEyes(); render();
 }
 function closeDoor(){
@@ -1557,6 +1557,7 @@ for (const t of ['pointerup','pointerleave','pointercancel']) $('lamp').addEvent
 let taserReady = true;
 function useTaser(){
   if (!taserReady || view === 'room') return;
+  if (typeof lampOn !== 'undefined' && lampOn) return;   // jedno naraz: puść latarkę, żeby użyć paralizatora
   if (view === 'door' && !doorOpen){ openDoor(); return; }   // najpierw drzwi
   taserReady = false;
   const t = $('taser');
@@ -2492,8 +2493,10 @@ async function fbSaveSlot(manual){
   } catch(e){ fbStatus('nie udało się zapisać w chmurze', true); }
   fb.busy = false;
 }
+const dangerNow = () => hak.on || ev.active || blackout.on;   // trwa zagrożenie — nie da się go ominąć zmianą zapisu
 async function switchSlot(n){
   if (!fb.ready || n === fb.active || fb.busy) return;
+  if (dangerNow()){ toast('Nie teraz — najpierw przetrwaj zagrożenie.', 'danger'); return; }
   await fbSaveSlot();                              // najpierw zapisz obecny slot — nic nie przepada
   fb.active = n;
   try { localStorage.setItem('mortadela-slot-' + fb.user.uid, String(n)); } catch(e) {}
@@ -2599,6 +2602,7 @@ function renderImportTargets(){
 }
 async function doImport(target){
   const data = importData; if (!data) return;
+  if ((target === 'local' || +target.slice(1) === fb.active) && dangerNow()){ toast('Nie teraz — najpierw przetrwaj zagrożenie.', 'danger'); return; }
   if (target === 'local'){ applySave(data); applyNightStart(); toast('Zapis zaimportowany', 'gold'); }
   else {
     const n = +target.slice(1);
