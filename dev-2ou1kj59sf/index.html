@@ -487,6 +487,28 @@ body.hats .hat{display:inline}
 .zbNeon{animation:neon 4s infinite}
 @keyframes neon{0%,18%,22%,62%,100%{opacity:1}20%,64%{opacity:.35}}
 .zbSteam{animation:steam 2.4s ease-in-out infinite}
+.zbEyes{transform-origin:150px 86.5px;animation:zbBlink 4.6s infinite}
+@keyframes zbBlink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.zbMan{transform-origin:150px 131px;animation:zbBob 3.2s ease-in-out infinite}
+@keyframes zbBob{50%{transform:translateY(1px) rotate(-.6deg)}}
+.zbArt.talk .zbMust{animation:zbTalk .14s steps(2) 5}.zbArt.talk .zbMouth{animation:zbTalk .14s steps(2) 5}
+@keyframes zbTalk{50%{transform:translateY(1.5px)}}
+.zbRain{animation:zbRain .5s linear infinite}
+@keyframes zbRain{from{transform:translate(0,-12px)}to{transform:translate(-4px,12px)}}
+.zbArt{border-radius:10px;box-shadow:0 10px 30px #000c}
+.zbScene .zbPanel{border-radius:10px;background:linear-gradient(180deg,#1a1612,#100e0c);box-shadow:inset 0 1px 0 #ffffff0d,0 10px 30px #000a}
+.zbPanel .zbRow{border-radius:8px;background:linear-gradient(180deg,#171310,#0d0b0a);grid-template-columns:38px minmax(0,1fr) auto}
+.zbRow .ic{width:38px;height:38px;display:block}
+.zbRow .pips{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}
+.zbRow .pips i{width:8px;height:8px;border-radius:50%;background:#2a2420;border:1px solid #5a4a2a}
+.zbRow .pips i.on{background:#e8c45a;border-color:#e8c45a;box-shadow:0 0 6px #e8c45a88}
+.zbPanel .zbRow .n{font-size:19px;line-height:1.05}.zbPanel .zbRow .d{font-size:15px;line-height:1.1}.zbPanel .zbRow .pips{display:flex;margin:3px 0 2px}
+.zbPanel .zbRow{gap:8px;padding:8px}
+.zbPanel .zbRow button{min-width:70px;border-radius:7px;background:linear-gradient(180deg,#2a2414,#15120a)}
+.zbRow button:not(:disabled):hover{box-shadow:0 0 12px #e8c45a55}
+.zbRow.bought{animation:zbBought .6s}
+@keyframes zbBought{0%{box-shadow:0 0 0 #e8c45a}30%{box-shadow:0 0 22px #e8c45a;border-color:#e8c45a}100%{box-shadow:0 0 0 #e8c45a00}}
+.zbBubble{border-radius:10px;box-shadow:0 4px 14px #000a}
 @keyframes steam{0%,100%{transform:translateY(0);opacity:.2}50%{transform:translateY(-4px);opacity:.6}}
 .zbBubble{position:relative;margin:-6px auto 6px;width:fit-content;max-width:90%;background:#e9e4d6;color:#1a1a1a;padding:6px 12px;font-size:20px;border-radius:4px}
 .zbBubble::before{content:"";position:absolute;left:50%;top:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#e9e4d6;transform:translateX(-50%)}
@@ -835,40 +857,68 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
 <div class="overlay zbOverlay" id="ovZbyszek"><div class="zbScene">
   <svg class="zbArt" viewBox="0 0 300 190" aria-hidden="true">
     <defs>
-      <linearGradient id="zbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05060c"/><stop offset="1" stop-color="#14101a"/></linearGradient>
+      <linearGradient id="zbSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05060c"/><stop offset="1" stop-color="#181220"/></linearGradient>
       <radialGradient id="zbGlow" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="zbLampG" cx="50%" cy="0%" r="100%"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+      <linearGradient id="zbWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdf96"/><stop offset="1" stop-color="#f0b860"/></linearGradient>
+      <radialGradient id="zbFace" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#f0bb92"/><stop offset="1" stop-color="#c88664"/></radialGradient>
       <filter id="zbNeon" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
     </defs>
     <rect width="300" height="190" fill="url(#zbSky)"/>
+    <g fill="#fff" opacity=".5"><circle cx="70" cy="12" r=".8"/><circle cx="118" cy="8" r=".6"/><circle cx="204" cy="14" r=".7"/><circle cx="262" cy="10" r=".6"/><circle cx="20" cy="22" r=".5"/></g>
     <!-- bloki w tle -->
-    <g fill="#0c0b10"><rect x="0" y="40" width="60" height="120"/><rect x="232" y="26" width="68" height="134"/></g>
-    <g fill="#e8c45a" opacity=".55"><rect x="10" y="54" width="6" height="6"/><rect x="34" y="78" width="6" height="6"/><rect x="250" y="44" width="6" height="6"/><rect x="274" y="92" width="6" height="6"/><rect x="250" y="116" width="6" height="6"/></g>
+    <g fill="#0c0b10"><rect x="0" y="40" width="60" height="120"/><rect x="232" y="26" width="68" height="134"/><rect x="58" y="72" width="22" height="88"/></g>
+    <g fill="#e8c45a" opacity=".55"><rect x="10" y="54" width="6" height="6"/><rect x="34" y="78" width="6" height="6"/><rect x="250" y="44" width="6" height="6"/><rect x="274" y="92" width="6" height="6"/><rect x="250" y="120" width="6" height="6"/></g>
+    <g fill="#8fd8ff" opacity=".25"><rect x="22" y="104" width="6" height="6"/><rect x="286" y="60" width="6" height="6"/></g>
+    <!-- latarnia -->
+    <g><rect x="262" y="70" width="3" height="90" fill="#16151a"/><path d="M256 70 h15 l-3 -6 h-9z" fill="#22212a"/><circle cx="263.5" cy="72" r="2.2" fill="#ffe9a8"/><path d="M263.5 72 L236 160 L292 160Z" fill="url(#zbLampG)"/></g>
+    <!-- mokry chodnik z odbiciem budki -->
     <rect y="160" width="300" height="30" fill="#0a0908"/>
+    <rect x="92" y="162" width="116" height="20" fill="#ffd27a" opacity=".08"/>
     <ellipse cx="150" cy="168" rx="120" ry="16" fill="url(#zbGlow)"/>
     <!-- budka -->
     <rect x="76" y="58" width="148" height="104" fill="#3a3a44" stroke="#22222a" stroke-width="2"/>
+    <g stroke="#2e2e37" stroke-width="1"><path d="M76 92 H92 M208 92 H224 M76 120 H92 M208 120 H224"/></g>
     <path d="M68 58 L232 58 L222 42 L78 42Z" fill="#a3171b"/>
     <g fill="#e9e4d6"><path d="M86 58 L96 42 L106 42 L96 58Z"/><path d="M116 58 L126 42 L136 42 L126 58Z"/><path d="M146 58 L156 42 L166 42 L156 58Z"/><path d="M176 58 L186 42 L196 42 L186 58Z"/><path d="M206 58 L214 44 L222 44 L216 58Z"/></g>
+    <path d="M68 58 Q75 64 82 58 Q89 64 96 58 Q103 64 110 58 Q117 64 124 58 Q131 64 138 58 Q145 64 152 58 Q159 64 166 58 Q173 64 180 58 Q187 64 194 58 Q201 64 208 58 Q215 64 222 58 Q228 63 232 58" fill="none" stroke="#a3171b" stroke-width="3"/>
     <!-- neon -->
     <text x="150" y="34" text-anchor="middle" fill="#ff5a8a" font-family="VT323,monospace" font-size="20" filter="url(#zbNeon)" class="zbNeon">U ZBYSZKA</text>
     <!-- okienko z ciepłym światłem -->
-    <rect x="92" y="68" width="116" height="62" fill="#ffd27a"/>
-    <rect x="92" y="68" width="116" height="62" fill="url(#zbGlow)"/>
-    <!-- Zbyszek: papierowa czapka, wąs, fartuch -->
-    <g>
-      <path d="M126 130 Q128 100 150 98 Q172 100 174 130Z" fill="#f2efe6"/>
-      <ellipse cx="150" cy="88" rx="15" ry="17" fill="#e0a882"/>
-      <path d="M135 76 Q150 60 165 76 L163 80 H137Z" fill="#fff"/>
-      <circle cx="144" cy="86" r="1.8" fill="#2a1a10"/><circle cx="156" cy="86" r="1.8" fill="#2a1a10"/>
-      <path d="M141 95 Q150 91 159 95 Q156 99 150 97 Q144 99 141 95Z" fill="#4a2a1a"/>
-      <path d="M144 101 Q150 104 156 101" fill="none" stroke="#7a3a2a" stroke-width="1.2"/>
+    <rect x="92" y="68" width="116" height="62" fill="url(#zbWin)"/>
+    <!-- menu na ścianie za Zbyszkiem -->
+    <rect x="178" y="72" width="26" height="22" fill="#2a2a24" stroke="#5a4a2a"/>
+    <g fill="#e9e4d6" font-family="VT323,monospace" font-size="5"><text x="180" y="78">MENU</text><text x="180" y="84">kebab..9</text><text x="180" y="90">zapiek.6</text></g>
+    <rect x="96" y="72" width="22" height="16" fill="#c9a060" opacity=".6"/><path d="M98 80 h18 M98 84 h12" stroke="#7a5a2a" stroke-width="1"/>
+    <!-- Zbyszek: czapka, krzaczasty wąs, zarost, fartuch, łokcie na ladzie -->
+    <g class="zbMan">
+      <path d="M120 131 Q124 100 150 97 Q176 100 180 131Z" fill="#f2efe6"/>
+      <path d="M140 106 L150 131 L160 106" fill="none" stroke="#d8d2c4" stroke-width="1.4"/>
+      <ellipse cx="140" cy="118" rx="4" ry="3" fill="#c9a07a" opacity=".6"/><ellipse cx="164" cy="124" rx="3" ry="4" fill="#b8584a" opacity=".45"/>
+      <path d="M120 120 Q108 126 112 132 L132 132 Q126 126 128 118Z" fill="#e8e3d6"/><path d="M180 120 Q192 126 188 132 L168 132 Q174 126 172 118Z" fill="#e8e3d6"/>
+      <ellipse cx="120" cy="131" rx="8" ry="3.5" fill="url(#zbFace)"/><ellipse cx="180" cy="131" rx="8" ry="3.5" fill="url(#zbFace)"/>
+      <rect x="144" y="98" width="12" height="7" fill="#d89a76"/>
+      <ellipse cx="135" cy="88" rx="3" ry="4.5" fill="#d89a76"/><ellipse cx="165" cy="88" rx="3" ry="4.5" fill="#d89a76"/>
+      <ellipse cx="150" cy="88" rx="15" ry="17" fill="url(#zbFace)"/>
+      <path d="M137 96 Q150 108 163 96 Q160 104 150 105 Q140 104 137 96Z" fill="#8a6a54" opacity=".35"/>
+      <path d="M134 77 Q131 64 140 62 Q150 54 160 62 Q169 64 166 77 Z" fill="#fff"/><path d="M134 77 H166 V80 H134Z" fill="#eee9dc"/><path d="M142 64 V76 M150 60 V76 M158 64 V76" stroke="#e2ddd0" stroke-width="1"/>
+      <path d="M140 82 q4 -2.5 7 0 M153 82 q3 -2.5 7 0" stroke="#3a2a1a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <g class="zbEyes"><circle cx="144" cy="86.5" r="1.8" fill="#2a1a10"/><circle cx="156" cy="86.5" r="1.8" fill="#2a1a10"/><circle cx="144.6" cy="86" r=".5" fill="#fff"/><circle cx="156.6" cy="86" r=".5" fill="#fff"/></g>
+      <path d="M150 88 q-2 5 0 6 q2 0 2 -1" fill="none" stroke="#a86a4a" stroke-width="1.2"/>
+      <path d="M140 93 Q144 90 150 92 Q156 90 160 93 Q158 98 154 96 Q150 98 146 96 Q142 98 140 93Z" fill="#4a2a1a" class="zbMust"/>
+      <path d="M145 100 Q150 102 155 100" fill="none" stroke="#7a3a2a" stroke-width="1.1" class="zbMouth"/>
+      <circle cx="141" cy="92" r="2.2" fill="#e88a7a" opacity=".35"/><circle cx="159" cy="92" r="2.2" fill="#e88a7a" opacity=".35"/>
     </g>
-    <!-- lada z sosami i parą -->
-    <rect x="84" y="130" width="132" height="10" fill="#c9c2b2"/>
-    <rect x="98" y="118" width="7" height="13" rx="2" fill="#c41d22"/><rect x="108" y="120" width="7" height="11" rx="2" fill="#e8c45a"/>
-    <rect x="186" y="121" width="16" height="10" rx="2" fill="#7a5a3a"/>
+    <!-- lada: grill z kiełbaskami, sosy, kebab, para -->
+    <rect x="84" y="130" width="132" height="10" fill="#c9c2b2"/><rect x="84" y="130" width="132" height="2" fill="#e9e4d6"/>
+    <rect x="98" y="118" width="7" height="13" rx="2" fill="#c41d22"/><rect x="99" y="115" width="5" height="3" fill="#e9e4d6"/><rect x="108" y="120" width="7" height="11" rx="2" fill="#e8c45a"/><rect x="109" y="117" width="5" height="3" fill="#e9e4d6"/>
+    <rect x="184" y="124" width="22" height="7" rx="1" fill="#2a2a2e"/><g fill="#b8584a" stroke="#7a3428" stroke-width=".6"><rect x="186" y="122" width="18" height="3" rx="1.5"/><rect x="186" y="126" width="18" height="3" rx="1.5"/></g>
     <g fill="none" stroke="#fff" stroke-width="1.4" opacity=".5" class="zbSteam"><path d="M190 118 q-4 -6 0 -12 q4 -6 0 -12"/><path d="M198 118 q-4 -6 0 -12 q4 -6 0 -12"/></g>
     <rect x="84" y="140" width="132" height="22" fill="#2a2a32"/>
+    <g fill="#16161c"><rect x="92" y="144" width="52" height="14" rx="1"/><rect x="156" y="144" width="52" height="14" rx="1"/></g>
+    <text x="150" y="155" text-anchor="middle" fill="#e8c45a" font-family="VT323,monospace" font-size="8" opacity=".8">OTWARTE CAŁĄ NOC</text>
+    <!-- deszcz -->
+    <g stroke="#8fa8c8" stroke-width=".7" opacity=".35" class="zbRain"><path d="M0 0 l-3 9"/><path d="M37 53 l-3 9"/><path d="M74 106 l-3 9"/><path d="M111 9 l-3 9"/><path d="M148 62 l-3 9"/><path d="M185 115 l-3 9"/><path d="M222 18 l-3 9"/><path d="M259 71 l-3 9"/><path d="M296 124 l-3 9"/><path d="M33 27 l-3 9"/><path d="M70 80 l-3 9"/><path d="M107 133 l-3 9"/><path d="M144 36 l-3 9"/><path d="M181 89 l-3 9"/><path d="M218 142 l-3 9"/><path d="M255 45 l-3 9"/><path d="M292 98 l-3 9"/><path d="M29 1 l-3 9"/><path d="M66 54 l-3 9"/><path d="M103 107 l-3 9"/><path d="M140 10 l-3 9"/><path d="M177 63 l-3 9"/><path d="M214 116 l-3 9"/><path d="M251 19 l-3 9"/><path d="M288 72 l-3 9"/><path d="M25 125 l-3 9"/></g>
   </svg>
   <div class="zbBubble" id="zbBubble">Co podać, szefie?</div>
   <div class="zbPanel">
@@ -2454,12 +2504,22 @@ $('cardsNext').addEventListener('click', () => {
   if (!zbAllMax()) openZbyszek(); else closeAllOverlays();
   toast(state.endless ? 'Karta zdobyta.' : 'Noc ' + state.night + ' się zaczyna', 'gold');
 });
+const ZB_ICONS = {   // małe rysunki jedzenia w menu Zbyszka
+  kotlet: '<svg class="ic" viewBox="0 0 40 40"><ellipse cx="20" cy="22" rx="16" ry="10" fill="#d8a060"/><ellipse cx="20" cy="20" rx="14" ry="7" fill="#e8b878"/><rect x="6" y="19" width="28" height="4" rx="2" fill="#b8584a"/><circle cx="14" cy="17" r="1" fill="#fff8"/><circle cx="24" cy="16" r="1" fill="#fff8"/></svg>',
+  puffer: '<svg class="ic" viewBox="0 0 40 40"><path d="M8 30 Q6 12 20 8 Q34 12 32 30Z" fill="#e8c45a"/><path d="M12 28 Q12 16 20 13" stroke="#fff8" stroke-width="2" fill="none"/><circle cx="16" cy="22" r="2" fill="#c49a3a"/><circle cx="24" cy="19" r="2" fill="#c49a3a"/></svg>',
+  burger: '<svg class="ic" viewBox="0 0 40 40"><path d="M6 18 Q20 2 34 18Z" fill="#d89040"/><rect x="5" y="18" width="30" height="4" rx="2" fill="#6aaa4a"/><rect x="5" y="22" width="30" height="5" rx="2" fill="#6a3a24"/><rect x="5" y="27" width="30" height="5" rx="2" fill="#d89040"/><circle cx="14" cy="12" r=".8" fill="#fff"/><circle cx="22" cy="10" r=".8" fill="#fff"/></svg>',
+  frytki: '<svg class="ic" viewBox="0 0 40 40"><g fill="#f0d060"><rect x="11" y="6" width="3" height="16"/><rect x="16" y="4" width="3" height="18"/><rect x="21" y="5" width="3" height="17"/><rect x="26" y="7" width="3" height="15"/></g><path d="M14 16 q6 4 12 0 v4 h-12z" fill="#ffe9a8"/><path d="M9 18 L31 18 L28 36 L12 36Z" fill="#c41d22"/></svg>',
+  zapiek: '<svg class="ic" viewBox="0 0 40 40"><path d="M3 24 Q20 14 37 24 L35 30 Q20 22 5 30Z" fill="#d8a060"/><path d="M6 23 Q20 15 34 23" stroke="#f0d060" stroke-width="4" fill="none"/><path d="M8 22 q6 -3 10 -1 q6 -4 12 0" stroke="#c41d22" stroke-width="2" fill="none"/></svg>',
+  kebab: '<svg class="ic" viewBox="0 0 40 40"><path d="M8 32 L20 6 L32 32Z" fill="#e9dcc0"/><path d="M12 26 L20 10 L28 26Z" fill="#a8603a"/><path d="M14 24 l4 -2 l3 2 l4 -2" stroke="#6aaa4a" stroke-width="2" fill="none"/><path d="M16 18 l3 -1 l3 1" stroke="#c41d22" stroke-width="2" fill="none"/></svg>',
+  oranz: '<svg class="ic" viewBox="0 0 40 40"><path d="M10 10 Q8 30 14 36 L26 36 Q32 30 30 10Z" fill="#ff9a2a" opacity=".85"/><path d="M10 10 H30" stroke="#ffffff99" stroke-width="2"/><path d="M24 4 L22 22" stroke="#e9e4d6" stroke-width="2"/><circle cx="16" cy="24" r="1.5" fill="#fff8"/><circle cx="20" cy="30" r="1" fill="#fff8"/></svg>'
+};
 function renderZbyszek(){
   $('zbPts').textContent = zbPoints();
   $('zbItems').innerHTML = ZBYSZEK.map(z => {
     const lv = zLv(z.id), max = z.costs.length, done = lv >= max, c = done ? 0 : z.costs[lv];
     const d = done ? z.show(lv) + ' (max)' : (lv ? z.show(lv) + ' → ' : '') + z.show(lv + 1);
-    return `<div class="zbRow"><span><span class="n">${z.name} <small style="color:var(--dim)">${lv}/${max}</small></span><span class="d">${d}</span></span>
+    const pips = Array.from({length: max}, (_, k) => `<i class="${k < lv ? 'on' : ''}"></i>`).join('');
+    return `<div class="zbRow" data-row="${z.id}">${ZB_ICONS[z.id] || ''}<span><span class="n">${z.name}<span class="pips">${pips}</span></span><span class="d">${d}</span></span>
       <button data-z="${z.id}" ${done || zbPoints() < c ? 'disabled' : ''}>${done ? 'MAX' : c + ' pkt'}</button></div>`;
   }).join('');
   $('zbItems').querySelectorAll('button[data-z]').forEach(b => b.addEventListener('click', () => {
@@ -2469,6 +2529,7 @@ function renderZbyszek(){
     state.zb = state.zb || {}; state.zb[z.id] = lv + 1;
     if (z.id === 'burger' && state.total === 0) state.fed = Math.max(state.fed, [0, 1000, 10000, 100000][lv + 1]);   // kupione na początku nocy: od razu
     sfx.buy(); save(); renderZbyszek(); render(); checkAchievements();
+    { const row = document.querySelector(`.zbRow[data-row="${z.id}"]`); if (row){ row.classList.add('bought'); } const art = document.querySelector('.zbArt'); if (art){ art.classList.remove('talk'); void art.getBBox; art.classList.add('talk'); setTimeout(() => art.classList.remove('talk'), 800); } }
     if (zbAllMax()){ $('zbBubble').textContent = 'Wszystko wykupione, szefie. Więcej nie mam. Bywaj!'; return; }
     // po zakupie Zbyszek coś mówi — możesz kupować dalej, dopóki nie wyjdziesz
     $('zbBubble').textContent = ['Smacznego, szefie!', 'Proszę bardzo. Coś jeszcze?', 'Na zdrowie. Uważaj na wenty.'][Math.floor(Math.random()*3)];
