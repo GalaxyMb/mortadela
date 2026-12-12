@@ -2662,8 +2662,11 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
       nw.addEventListener('statechange', () => {
         if (nw.state === 'installed' && navigator.serviceWorker.controller){
           const b = document.createElement('button');
-          b.textContent = 'NOWA WERSJA GRY — DOTKNIJ, BY ODŚWIEŻYĆ';
-          b.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;font:20px VT323,monospace;background:#e8c45a;color:#000;border:2px solid #000;padding:8px 14px';
+          b.innerHTML = '★ NOWA WERSJA GRY ★<br><span style="font-size:20px">dotknij tutaj, żeby odświeżyć</span>';
+          b.style.cssText = 'position:fixed;left:0;right:0;top:0;width:100%;z-index:99999;font:30px VT323,monospace;line-height:1.1;background:#e8c45a;color:#000;border:0;border-bottom:4px solid #000;padding:14px 10px;box-shadow:0 6px 24px #000c;cursor:pointer;animation:updPulse 1.2s ease-in-out infinite';
+          const st = document.createElement('style');
+          st.textContent = '@keyframes updPulse{0%,100%{background:#e8c45a}50%{background:#fff3b8}}';
+          document.head.appendChild(st);
           b.onclick = () => { nw.postMessage('skip'); };
           document.body.appendChild(b);
         }
