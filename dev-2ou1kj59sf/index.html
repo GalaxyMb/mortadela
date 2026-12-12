@@ -2940,9 +2940,10 @@ const MINI = [
   {win:'switch', title:'Piwnica', goal:'Jesteś w piwnicy pod sklepem. Znajdź w ciemności skrzynkę z prądem.',
    map:['####################','#P.......#.........#','#........#....s....#','#..s.....#.........#','#........#####..####','#..................#','#####..#...........#','#......#....s......#','#......#...........#','#..s...######..#####','#..................#','#........s.........#','#.......##.........#','#.......#B.........#','####################'],
    end:['Prąd wraca. Na ścianie: KARM GO. ZAWSZE.','Pod ścianą stoją krzesła. Na każdym wisi plakietka „CZEŚĆ, JESTEM…”.','Imiona są skreślone. Jedna plakietka jest pusta. Czeka.']},
-  {win:'sit', title:'Stół. Ostatnia noc przed świtem', goal:'On cię woła. Usiądź naprzeciwko niego.',
-   map:['####################','#..................#','#..................#','#..................#','#.......TTTT.......#','#......STTTTO......#','#.......TTTT.......#','#..................#','#..................#','#..................#','#..................#','#..................#','#.........P........#','#..................#','####################'],
-   end:['Siadasz naprzeciwko niego.','Spod imienia na jego plakietce prześwituje stare, zamalowane: MIETEK.','Przesuwa w twoją stronę pusty talerz.','„Jutro… twoja kolej”.']}
+  {win:'notes', title:'Pokój wujka Mietka', goal:'Drzwi do pokoju wujka są pierwszy raz otwarte. Pozbieraj kartki z jego notatnika.',
+   notes:['Kartka: „Dzień 1. Karmię go, bo ktoś musi. Ojciec też go karmił.”','Kartka: „Dzień 400. On rośnie. Talerz to za mało.”','Kartka: „Dzień 3000. Budzę się w nocy głodny. Nie jem nic oprócz mortadeli.”','Kartka: „Nie mogę już schodzić po schodach. Mały będzie musiał przejąć.”'],
+   map:['####################','#CCCC.......#....LL#','#CCCC.......#.....n#','#...........#......#','#......n....###.####','#..................#','####.####..........#','#........#....TTT..#','#..TT....#....TTT..#','#..TT..n.#.........#','#........#....n....#','#..............P...#','#....###...........#','#....#.............#','####################'],
+   end:['Ostatnia kartka jest pisana innym charakterem. Twoim.','„Jutro twoja kolej.”','Z dołu słychać, jak widelec skrobie o pusty talerz.']}
 ];
 // Tryb trudny: zupełnie inne, dużo trudniejsze minigierki. Śmierć = koniec minigierki (bez powtórki i bez nagrody).
 const MINI_H = [
@@ -2969,7 +2970,7 @@ const MINI_H = [
 ];
 // przed zakończeniem trybu trudnego: stół, „raz, dwa, trzy — on patrzy”
 const MINI_FINAL = {win:'sit', look:true, title:'Stół. Ostatni świt', goal:'Usiądź naprzeciwko niego. Ruszaj się tylko, gdy ma zamknięte oczy (miganie oczu = zaraz otworzy).',
-  time:0, map:MINI[4].map, end:['Siadasz naprzeciwko niego.','Patrzy na ciebie bardzo długo.','Potem powoli się podnosi.']};
+  time:0, map:['####################','#..................#','#..................#','#..................#','#.......TTTT.......#','#......STTTTO......#','#.......TTTT.......#','#..................#','#..................#','#..................#','#..................#','#..................#','#.........P........#','#..................#','####################'], end:['Siadasz naprzeciwko niego.','Patrzy na ciebie bardzo długo.','Potem powoli się podnosi.']};
 
 const mini = {on:false, lv:null, n:0, map:[], px:0, py:0, keys:{}, got:0, need:0, carry:false, done:false, dead:false, hard:false, en:[], light:false, raf:0, last:0, after:null, endIdx:-1, timeLeft:0, look:false, lookAt:0, hasKey:false, fuses:0, fuseNeed:0, delivered:0, hz:null};
 const MT = 8, MW = 20, MH = 15;
@@ -3071,6 +3072,8 @@ function miniStep(t){
       } else if (L.win === 'switch'){
         if (near('B')){ if (L.fuses && mini.fuses < mini.fuseNeed){ if (!mini.lockMsg){ say2('Skrzynka jest pusta. Brakuje bezpieczników: ' + (mini.fuseNeed - mini.fuses) + '.'); mini.lockMsg = true; } } else { mini.light = true; miniWin(); } }
         else mini.lockMsg = false;
+      } else if (L.win === 'notes'){
+        if (here === 'n'){ miniSet(cx, cy, '.'); sfx.buy(); say2(L.notes[mini.got] || ''); mini.got++; if (mini.got >= (L.notes || []).length) setTimeout(() => { if (mini.on && !mini.done) miniWin(); }, 2600); }
       } else if (L.win === 'sit'){
         if (here === 'S' || near('S')) miniWin();
       } else if (L.win === 'badge'){
@@ -3092,6 +3095,7 @@ function miniDraw(t){
     if (ch === 'm'){ floor(X, Y, x, y); c.fillStyle = '#e6a0a4'; c.fillRect(X+1, Y+3, 6, 3); c.fillStyle = '#fbe9e6'; c.fillRect(X+2, Y+4, 1, 1); continue; }
     if (ch === 'k'){ floor(X, Y, x, y); c.fillStyle = '#e8c45a'; c.fillRect(X+1, Y+3, 3, 3); c.fillRect(X+4, Y+4, 3, 1); c.fillRect(X+6, Y+5, 1, 1); continue; }
     if (ch === 'f'){ floor(X, Y, x, y); c.fillStyle = '#c9c9c9'; c.fillRect(X+3, Y+1, 2, 6); c.fillStyle = '#c41d22'; c.fillRect(X+3, Y+3, 2, 2); continue; }
+    if (ch === 'n'){ floor(X, Y, x, y); c.fillStyle = '#e8e2d0'; c.fillRect(X+2, Y+1, 4, 6); c.fillStyle = '#7d776b'; c.fillRect(X+3, Y+2, 2, 1); c.fillRect(X+3, Y+4, 2, 1); continue; }
     if (ch === 'b'){ floor(X, Y, x, y); c.fillStyle = '#e9e4d6'; c.fillRect(X+1, Y+2, 6, 4); c.fillStyle = '#a3171b'; c.fillRect(X+1, Y+2, 6, 1); continue; }
     c.fillStyle = pal[ch] || '#120e0e'; c.fillRect(X, Y, MT, MT);
     if (ch === '#'){ c.fillStyle = '#2a201d'; c.fillRect(X, Y+MT-2, MT, 2); }
