@@ -856,12 +856,12 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
 
   <h3 class="helpH" id="h-latarka">5. Latarka</h3>
   <div class="hfig" data-fig="buttons"></div>
-  <div class="help-step"><b>Latarkę trzeba trzymać</b>: przycisk LATARKA, palec na obrazie kamery albo klawisz F/spacja. Dalekiego zjadacza trzeba świecić ok. <b>2 s</b> bez przerwy — pasek na przycisku pokazuje postęp. Puszczenie zaczyna liczenie od nowa.</div>
+  <div class="help-step"><b>Latarkę trzeba trzymać</b>: przycisk LATARKA, palec na obrazie kamery albo klawisz X. Dalekiego zjadacza trzeba świecić ok. <b>2 s</b> bez przerwy — pasek na przycisku pokazuje postęp. Puszczenie zaczyna liczenie od nowa.</div>
   <div class="help-step">Oświetlony zjadacz <b>stoi w miejscu</b>. Świecenie zużywa baterię (ok. 12%/s), a bateria ładuje się tylko, gdy latarka jest zgaszona. Na bliskiego zjadacza światło nie działa.</div>
   <div class="help-step"><b>Ulepszenia latarki:</b> <b>Lepsze diody</b> — potwór w wencie i w drzwiach znika szybciej: 3 poziomy, 2 s → 1,75 s (5M) → 1,5 s (10M) → <b>1 s</b> (50M). <b>Większy akumulator</b> — mniejsze zużycie baterii (5 poziomów). <b>Ładowarka z PRL-u</b> — szybsze ładowanie (5 poziomów).</div>
 
   <h3 class="helpH" id="h-paral">6. Paralizator</h3>
-  <div class="help-step">Działa tylko na <b>bliskiego</b> zjadacza (kroki 3–4) — od razu go przegania. Nie zużywa baterii, ale ładuje się <b>6 s</b>. Klawisz Z. Działa też, gdy jednocześnie trzymasz latarkę.</div>
+  <div class="help-step">Działa tylko na <b>bliskiego</b> zjadacza (kroki 3–4) — od razu go przegania. Nie zużywa baterii, ale ładuje się <b>6 s</b>. Klawisz C. Działa też, gdy jednocześnie trzymasz latarkę.</div>
 
   <h3 class="helpH" id="h-swiatlo">7. Zgaszone światło</h3>
   <div class="help-step">Czasem żarówka gaśnie. Widać wtedy tylko oczy Mortadelona i <b>nie da się go karmić</b>. W zwykłej grze światło wraca samo po kilku sekundach. W trybie trudnym od nocy 4 trzeba znaleźć bezpiecznik (rozdział 10), a w ciemności od nocy 4 głód rośnie szybciej.</div>
@@ -904,7 +904,7 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
   <div class="keys">
     <span><kbd>dotyk / klik</kbd> karmienie</span><span><kbd>← →</kbd> kamery wentów</span>
     <span><kbd>↓</kbd> drzwi</span><span><kbd>↑</kbd> pokój</span>
-    <span><kbd>F</kbd> / <kbd>spacja</kbd> latarka (trzymaj)</span><span><kbd>Z</kbd> paralizator</span>
+    <span><kbd>X</kbd> latarka (trzymaj)</span><span><kbd>C</kbd> paralizator</span>
     <span><kbd>Esc</kbd> / <kbd>P</kbd> pauza</span>
   </div>
   <div class="help-step">Gra ma też kilka ukrytych sekretów. Szukaj sam.</div>
@@ -1577,7 +1577,7 @@ function closeDoor(){
   doorOpen = false; $('doorPanel').classList.remove('open'); $('doorHint').textContent = Date.now() < hak.doorJamUntil ? 'zacięte: szarpnij 3 razy' : 'dotknij drzwi, żeby otworzyć';
   clearTimeout(doorTimer); render();
 }
-document.addEventListener('keyup', e => { if (e.key === 'f' || e.key === 'F' || e.key === ' ') stopLamp(); });
+document.addEventListener('keyup', e => { if (['x','X','f','F',' '].includes(e.key)) stopLamp(); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' || e.key === 'p' || e.key === 'P'){
     if ($('ovCards').classList.contains('on') || $('ovEnd').classList.contains('on')) return;
@@ -1589,8 +1589,8 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowUp'){ e.preventDefault(); codeInput('room'); setView('room'); }
   else if (e.key === 'ArrowLeft'){ e.preventDefault(); codeInput('left'); setView(view === 'right' ? 'room' : 'left'); }
   else if (e.key === 'ArrowRight'){ e.preventDefault(); codeInput('right'); setView(view === 'left' ? 'room' : 'right'); }
-  else if ((e.key === 'f' || e.key === 'F' || e.key === ' ') && view !== 'room'){ e.preventDefault(); if (!e.repeat) useLamp(); }
-  else if ((e.key === 'z' || e.key === 'Z') && view !== 'room'){ e.preventDefault(); useTaser(); }
+  else if (['x','X','f','F',' '].includes(e.key) && view !== 'room'){ e.preventDefault(); if (!e.repeat) useLamp(); }   // X (oraz F/spacja): latarka
+  else if (['c','C','z','Z'].includes(e.key) && view !== 'room'){ e.preventDefault(); if (!e.repeat) useTaser(); }   // C (oraz Z): paralizator
 });
 
 // ===== 8. LATARKA =====
