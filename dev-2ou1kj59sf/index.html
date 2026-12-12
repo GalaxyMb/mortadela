@@ -472,7 +472,8 @@ body.hats .hat{display:inline}
 #ovMini .miniModal h2{margin:0;font-size:clamp(20px,4vh,34px);text-align:center}
 #ovMini .miniModal .actions{margin:2px 0 0;justify-content:center}
 #ovMini .miniModal canvas{width:min(100%, calc((100dvh - 340px) * 4 / 3));max-width:none;flex:none;margin:2px auto}
-#ovMini .miniText{min-height:2.4em;margin:2px 0}
+#ovMini .miniText{min-height:2.4em;margin:2px 0;font-size:clamp(20px,2.8vh,26px);color:#fff;text-shadow:0 0 6px #000,0 0 2px #000}
+#ovMini .muted{color:#b8b2a6 !important;font-size:17px}
 @media (hover:hover) and (pointer:fine){#ovMini .miniPad{display:none}#ovMini .miniModal canvas{width:min(100%, calc((100dvh - 220px) * 4 / 3))}}
 .miniModal canvas{display:block;width:100%;max-width:480px;margin:6px auto;image-rendering:pixelated;image-rendering:crisp-edges;border:2px solid #2f2926;background:#000;aspect-ratio:4/3}
 .miniText{min-height:2.6em;text-align:center;font-size:20px;color:var(--ink);margin:4px 0}
@@ -492,7 +493,7 @@ body.hats .hat{display:inline}
 .cutStage.shake{animation:cutShake .08s infinite}
 @keyframes cutShake{0%{translate:0 0}25%{translate:6px -4px}50%{translate:-5px 5px}75%{translate:4px 3px}}
 .cutStage.whiteout{filter:brightness(6);opacity:0;transition:filter 1.2s,opacity 1.6s}
-.cutText{min-height:3em;text-align:center;font-size:24px;color:var(--ink);margin:0;line-height:1.2}
+.cutText{min-height:3em;text-align:center;font-size:clamp(24px,3.6vh,32px);color:#fff;margin:0;line-height:1.2;text-shadow:0 0 8px #000,0 2px 2px #000}
 .cutText.gold{color:var(--gold)}.cutText.red{color:var(--red)}.cutText.big{font-size:40px;letter-spacing:2px}
 .cutClock{font-size:min(28vw,180px);color:#e8e2d0;text-shadow:0 0 18px #fff6}
 .cutClock.glitch{animation:cutGlitch .1s infinite;color:var(--red)}
@@ -964,7 +965,7 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
   <div class="help-step">Gra ma <b>6 nocy</b>. Każda ma cel: łącznie skrojone plasterki (1 mln, 3 mln, 10 mln, 30 mln, 100 mln, 300 mln). Po osiągnięciu celu możesz zrobić <b>rebirth</b> — zaczynasz następną noc od zera.</div>
   <div class="help-step">Za noc dostajesz <b>punkty</b> — każdy daje na zawsze <b>+2% produkcji</b>. Potem wybierasz <b>1 z 3 kart</b> z bonusem na stałe (pozostałe zobaczysz, ale przepadają). Swoje karty zobaczysz w pauzie → „moje karty”.</div>
   <div class="help-step"><b>Minigierki:</b> po rebirthcie z nocy 1–5 grasz krótką 8-bitową scenkę, która odkrywa kawałek historii Mortadelona. Ruch strzałkami/WASD albo przyciskami na ekranie. Ukończenie daje <b>+1 punkt</b>. Można pominąć, ale wtedy bez nagrody.</div>
-  <div class="help-step"><b>Minigierki w trybie trudnym ☠:</b> zupełnie inne i dużo trudniejsze — gonią cię potwory, jest limit czasu, ciemność i Zwisak. Po śmierci możesz <b>spróbować jeszcze raz</b> (albo pominąć bez nagrody). W ciemności słychać bicie serca, gdy potwór jest blisko. Ukończenie daje <b>+2 punkty</b>. Przed wielkim zakończeniem czeka cię jeszcze jedna: stół, przy którym ruszasz się tylko, gdy on ma zamknięte oczy.</div>
+  <div class="help-step"><b>Minigierki w trybie trudnym ☠:</b> zupełnie inne i dużo trudniejsze — gonią cię potwory, jest limit czasu, ciemność i Zwisak. Po śmierci możesz <b>spróbować jeszcze raz</b> (albo pominąć bez nagrody). W ciemności słychać bicie serca, gdy potwór jest blisko. Ukończenie daje <b>+2 punkty</b>. Przed wielkim zakończeniem czeka cię jeszcze jedna: stół, przy którym ruszasz się tylko, gdy on ma zamknięte oczy — tu nie zginiesz, ale ruch przy otwartych oczach cofa cię na początek.</div>
   <div class="help-step">W pauzie → „wybierz noc” wrócisz do każdej nocy, do której doszedłeś. Zapamiętywany jest postęp tylko najdalszej nocy.</div>
 
   <h3 class="helpH" id="h-zbyszek">9. Budka u Zbyszka</h3>
@@ -2963,13 +2964,13 @@ const MINI_H = [
    time:60, hazard:true, hzCount:16, hzWarn:620, hzIdle:300,
    map:['####################','#m.....#....#.....m#','#.###..#.##.#..###.#','#.#m...#..#....#...#','#.#.####..#.####.#.#','#...#.....P.....m#.#','###.#.###.#.###..#.#','#m....#...#...#....#','#.###.#.#####.#.##.#','#...#.......#...#m.#','#.#.#####.#.#.###..#','#.#.......#........#','#.#####.#####.####.#','#m.......m.........#','####################'],
    end:['Zwisak wciąga ręce do dziury.','Na suficie zostają odciski dłoni. Takich samych jak twoje.']},
-  {win:'badge', title:'Pusta plakietka', goal:'W piwnicy, wśród krzeseł, leży pusta plakietka. Znajdź ją, zanim oni znajdą ciebie.',
-   time:50, dark:15, en:[[17,1,500,2500],[3,13,540,3500],[16,8,600,5000]],
+  {win:'badge', title:'Pusta plakietka', goal:'W piwnicy, wśród krzeseł, leży pusta plakietka. Znajdź ją, zanim oni znajdą ciebie. Masz latarkę — świeci tam, dokąd idziesz.',
+   time:60, dark:11, cone:true, en:[[17,1,720,2500],[3,13,780,3500],[16,8,840,5000]],
    map:['####################','#P.s.....#..s....s.#','#........#.........#','#..s..s..#..s..s...#','#........#####..####','#..s...............#','#####..#..s..s.....#','#..s...#...........#','#......#..s....s...#','#..s...######..#####','#..............s...#','#..s..s..s.........#','#.......##...s..s..#','#..s....#b.....s...#','####################'],
    end:['Podnosisz plakietkę.','Ktoś już zaczął na niej pisać. Twoim charakterem pisma.','Litery: M-O-R-T…']}
 ];
 // przed zakończeniem trybu trudnego: stół, „raz, dwa, trzy — on patrzy”
-const MINI_FINAL = {win:'sit', look:true, title:'Stół. Ostatni świt', goal:'Usiądź naprzeciwko niego. Ruszaj się tylko, gdy ma zamknięte oczy (miganie oczu = zaraz otworzy).',
+const MINI_FINAL = {win:'sit', look:true, noDeath:true, title:'Stół. Ostatni świt', goal:'Usiądź naprzeciwko niego. Ruszaj się tylko, gdy ma zamknięte oczy — inaczej cofnie cię na początek.',
   time:0, map:['####################','#..................#','#..................#','#..................#','#.......TTTT.......#','#......STTTTO......#','#.......TTTT.......#','#..................#','#..................#','#..................#','#..................#','#..................#','#.........P........#','#..................#','####################'], end:['Siadasz naprzeciwko niego.','Patrzy na ciebie bardzo długo.','Potem powoli się podnosi.']};
 
 const mini = {on:false, lv:null, n:0, map:[], px:0, py:0, keys:{}, got:0, need:0, carry:false, done:false, dead:false, hard:false, en:[], light:false, raf:0, last:0, after:null, endIdx:-1, timeLeft:0, look:false, lookAt:0, hasKey:false, fuses:0, fuseNeed:0, delivered:0, hz:null};
@@ -2984,12 +2985,12 @@ function miniLoad(L){
   mini.light = !L.dark && L.win !== 'switch'; mini.en = []; mini.hasKey = false; mini.fuses = 0; mini.delivered = 0;
   mini.need = L.map.join('').split('m').length - 1; mini.fuseNeed = L.map.join('').split('f').length - 1;
   if (L.win === 'switch' && !L.dark) mini.light = false;   // zwykła piwnica: ciemno, zwykły krąg światła
-  mini.map.forEach((r, y) => { for (let x = 0; x < MW; x++) if (r[x] === 'P'){ mini.px = x*MT + 1; mini.py = y*MT + 1; miniSet(x, y, '.'); } });
+  mini.map.forEach((r, y) => { for (let x = 0; x < MW; x++) if (r[x] === 'P'){ mini.px = mini.sx = x*MT + 1; mini.py = mini.sy = y*MT + 1; miniSet(x, y, '.'); } });
   for (const [x, y, step, delay] of (L.en || [])) mini.en.push({x, y, step, delay0: delay, next: Infinity});
   mini.timeLeft = L.time || 0;
   mini.look = false; mini.lookAt = now + 2500;
   mini.hz = L.hazard ? {tiles: [], phase: 'idle', until: now + 1500} : null;
-  mini.started = false; mini.beatAt = 0;   // minigierka rusza dopiero po pierwszym naciśnięciu sterowania
+  mini.started = false; mini.beatAt = 0; mini.dir = 0;   // minigierka rusza dopiero po pierwszym naciśnięciu sterowania
   $('miniTitle').textContent = (mini.hard ? '☠ ' : '') + L.title;
   $('miniText').textContent = L.goal;
   $('miniNext').hidden = true;
@@ -3035,6 +3036,7 @@ function miniStep(t){
     if (dx && miniFree(mini.px + dx*sp, mini.py)) mini.px += dx*sp;
     if (dy && miniFree(mini.px, mini.py + dy*sp)) mini.py += dy*sp;
     const moving = mini.px !== ox || mini.py !== oy;
+    if (dx || dy) mini.dir = Math.atan2(dy, dx);   // latarka świeci w stronę ruchu
     const cx = Math.floor((mini.px+3)/MT), cy = Math.floor((mini.py+3)/MT), here = mini.map[cy][cx];
     const near = c => [[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([a,b]) => (mini.map[cy+b]||'')[cx+a] === c);
     const say2 = txt => { $('miniText').textContent = txt; };
@@ -3049,7 +3051,10 @@ function miniStep(t){
     }
     if (L.look && !mini.dead){
       if (t > mini.lookAt){ mini.look = !mini.look; mini.lookAt = t + (mini.look ? 1300 + Math.random()*1700 : 1500 + Math.random()*2000); if (mini.look) tone(70, .5, .2, 50); }
-      if (mini.look && moving) miniDie('On patrzył.');
+      if (mini.look && moving){
+        if (L.noDeath){ mini.px = mini.sx; mini.py = mini.sy; mini.keys = {}; noise(.5, 180, .35); tone(60, .6, .25, 40); $('miniText').textContent = 'On patrzył. Cofasz się na początek.'; }   // finał: bez śmierci
+        else miniDie('On patrzył.');
+      }
     }
     if (mini.hz && !mini.dead){   // Zwisak: miga podłoga, potem uderza
       const h = mini.hz;
@@ -3138,18 +3143,29 @@ function miniDraw(t){
   const px = Math.round(mini.px), py = Math.round(mini.py), R = L.dark || 26;
   for (const e of mini.en){
     const ex = e.x*MT + 4, ey = e.y*MT + 4;
-    if (!mini.light && Math.hypot(ex - px - 3, ey - py - 3) > R + 4) continue;
+    if (!mini.light && Math.hypot(ex - px - 3, ey - py - 3) > R + 4 && !(L.cone && inCone(ex, ey, px+3, py+3))) continue;
     face(e.x*MT+1, e.y*MT+1, '#f4efe2', Math.floor(t/200)%2 ? '#c41d22' : '#600');
   }
   c.fillStyle = '#e8c45a'; c.fillRect(px+1, py, 4, 3); c.fillStyle = '#4a8ad4'; c.fillRect(px, py+3, 6, 3);
   if (mini.carry){ c.fillStyle = '#e6a0a4'; c.fillRect(px+5, py+2, 3, 2); }
-  if (!mini.light){
+  if (!mini.light && L.cone){
+    const o = miniDark || (miniDark = document.createElement('canvas')); o.width = 160; o.height = 120;
+    const d = o.getContext('2d'); d.fillStyle = 'rgba(0,0,0,0.97)'; d.fillRect(0, 0, 160, 120);
+    d.globalCompositeOperation = 'destination-out';
+    const cx0 = px + 3, cy0 = py + 3;
+    let g = d.createRadialGradient(cx0, cy0, 2, cx0, cy0, R); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    d.fillStyle = g; d.fillRect(0, 0, 160, 120);
+    g = d.createRadialGradient(cx0, cy0, 4, cx0, cy0, CONE_LEN); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.8, 'rgba(0,0,0,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    d.fillStyle = g; d.beginPath(); d.moveTo(cx0, cy0); d.arc(cx0, cy0, CONE_LEN, mini.dir - CONE_ANG, mini.dir + CONE_ANG); d.closePath(); d.fill();
+    d.globalCompositeOperation = 'source-over';
+    c.drawImage(o, 0, 0);
+  } else if (!mini.light){
     const g = c.createRadialGradient(px+3, py+3, 4, px+3, py+3, R); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.97)');
     c.fillStyle = g; c.fillRect(0, 0, 160, 120);
   }
   if (mini.done && L.win === 'collect' && mini.endIdx >= 1 && mini.endIdx < 3){ c.fillStyle = '#000'; c.fillRect(0, 0, 160, 120); c.fillStyle = '#c41d22'; c.fillRect(76, 50, 3, 2); c.fillRect(84, 50, 3, 2); }
-  if (mini.timeLeft > 0 && !mini.done){ c.fillStyle = mini.timeLeft < 8 ? '#ff3b3b' : '#e8c45a'; c.font = '8px monospace'; c.fillText(Math.ceil(mini.timeLeft) + 's', 3, 9); }
-  if (!mini.started && !mini.done && !mini.dead){ c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(0, 50, 160, 22); c.fillStyle = Math.floor(t/500)%2 ? '#e8c45a' : '#fff3b8'; c.font = '8px monospace'; c.textAlign = 'center'; c.fillText('ruszaj się, aby zacząć', 80, 64); c.textAlign = 'left'; }
+  if (mini.timeLeft > 0 && !mini.done){ c.fillStyle = 'rgba(0,0,0,0.75)'; c.fillRect(1, 1, 26, 13); c.fillStyle = mini.timeLeft < 8 ? '#ff3b3b' : '#ffe27a'; c.font = 'bold 11px monospace'; c.fillText(Math.ceil(mini.timeLeft) + 's', 3, 11); }
+  if (!mini.started && !mini.done && !mini.dead){ c.fillStyle = 'rgba(0,0,0,0.8)'; c.fillRect(0, 46, 160, 28); c.fillStyle = Math.floor(t/500)%2 ? '#ffe27a' : '#ffffff'; c.font = 'bold 11px monospace'; c.textAlign = 'center'; c.fillText('ruszaj się, aby zacząć', 80, 64); c.textAlign = 'left'; }
   if (mini.dead){
     const a = Math.min(1, (performance.now() - mini.deadAt) / 250);
     c.fillStyle = `rgba(80,0,0,${0.85*a})`; c.fillRect(0, 0, 160, 120);
@@ -3158,6 +3174,9 @@ function miniDraw(t){
     c.fillStyle = '#ff3b3b'; c.font = '12px monospace'; c.fillText('NIE ŻYJESZ', 44, 104);
   }
 }
+let miniDark = null;
+const CONE_LEN = 52, CONE_ANG = 0.5;
+function inCone(x, y, ox, oy){ const d = Math.hypot(x - ox, y - oy); if (d > CONE_LEN) return false; let a = Math.atan2(y - oy, x - ox) - mini.dir; a = Math.atan2(Math.sin(a), Math.cos(a)); return Math.abs(a) < CONE_ANG; }
 function startMini(L, hard, after){
   mini.after = after; mini.on = true; mini.keys = {}; mini.last = 0; mini.hard = hard;
   miniLoad(L); openOverlay('ovMini');
