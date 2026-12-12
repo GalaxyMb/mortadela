@@ -744,7 +744,7 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
     <div class="vols">
       <label>głośność ogólna <b id="vMasterV">80</b><input type="range" min="0" max="100" step="5" id="vMaster"></label>
       <label>kliknięcia <b id="vClickV">100</b><input type="range" min="0" max="100" step="5" id="vClick"></label>
-      <label>lodówka i żarówka <b id="vAmbV">100</b><input type="range" min="0" max="100" step="5" id="vAmb"></label>
+      <label>lodówka i buczenie żarówki <b id="vAmbV">100</b><input type="range" min="0" max="100" step="5" id="vAmb"></label>
     </div>
     <button class="btn" id="critSnd">dźwięk krytyka: wł.</button>
     <p class="muted" style="text-align:center;margin:0">Wenty, drzwi, wiatrak i potwory słychać zawsze — reguluje je tylko głośność ogólna.</p>
@@ -2086,8 +2086,19 @@ function startAmbient(){
   puff.connect(puffAmt).connect(air.gain); puff.start();
   // silnik: ciche, równe buczenie
   for (const [f, v] of [[98, .022], [196, .009], [294, .004]]){ const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.value = v; o.connect(g).connect(fanGain); o.start(); }
-  amb = {master, target:-1, fan: fanGain, fanTarget:-1, blade, puff};
+  // Żarówka: wyraźne elektryczne buczenie 100 Hz z harmonicznymi, lekko falujące (gra zawsze, gdy świeci — także w ciszy przed zjadaczem)
+  const bulb = a.createGain(); bulb.gain.value = 0; bulb.connect(bus.amb);
+  const hum = a.createOscillator(); hum.type = 'sawtooth'; hum.frequency.value = 100;
+  const hbp = a.createBiquadFilter(); hbp.type = 'bandpass'; hbp.frequency.value = 300; hbp.Q.value = 1.2;
+  const hg = a.createGain(); hg.gain.value = .045; hum.connect(hbp).connect(hg).connect(bulb); hum.start();
+  const hum2 = a.createOscillator(); hum2.type = 'sine'; hum2.frequency.value = 200; const hg2 = a.createGain(); hg2.gain.value = .02; hum2.connect(hg2).connect(bulb); hum2.start();
+  const wob = a.createOscillator(), wg = a.createGain(); wob.frequency.value = .6; wg.gain.value = .012; wob.connect(wg).connect(hg.gain); wob.start();
+  amb = {master, target:-1, fan: fanGain, fanTarget:-1, blade, puff, bulb, bulbTarget:-1};
 }
+setInterval(() => {   // żarówka czasem trzeszczy
+  if (!amb || state.muted || isPaused() || blackout.on || Math.random() > .18) return;
+  withBus(bus.amb, () => { noise(.02, 5200, .03); if (Math.random() < .4) setTimeout(() => noise(.015, 6400, .025), 60); });
+}, 1500);
 function ambientLevel(){
   if (!amb || !ac) return;
   const now = Date.now();
@@ -2096,6 +2107,8 @@ function ambientLevel(){
   // cisza przed burzą: 4 s przed eventem i w jego trakcie
   if (ev.active || (state.total >= 300 && nextEventAt - now < 4000)) target = 0;
   if (target !== amb.target){ amb.target = target; amb.master.gain.setTargetAtTime(target, ac.currentTime, target ? 1.2 : .5); }
+  const bT = state.muted || isPaused() || blackout.on ? 0 : 1;   // żarówka milknie tylko, gdy zgaśnie światło
+  if (bT !== amb.bulbTarget){ amb.bulbTarget = bT; amb.bulb.gain.setTargetAtTime(bT, ac.currentTime, bT ? .15 : .03); }
   // wiatrak: tylko tryb trudny; staje, gdy gaśnie prąd (wtedy słychać lepiej, ale nic nie widać)
   const fanT = fanOn() && !state.muted && !isPaused() && !blackout.on ? (Date.now() < hak.fanBoostUntil ? 2.6 : 1) : 0;   // tablet: wiatrak na full
   if (fanT !== amb.fanTarget){
