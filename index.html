@@ -842,7 +842,7 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
   <p class="miniText" id="miniText"></p>
   <div class="miniPad" id="miniPad"><span></span><button data-d="u">▲</button><span></span><button data-d="l">◄</button><button data-d="d">▼</button><button data-d="r">►</button></div>
   <div class="actions"><button class="btn gold" id="miniNext" hidden>dalej</button><button class="btn" id="miniSkip">pomiń (bez nagrody)</button></div>
-  <p class="muted" style="text-align:center;margin:4px 0 0">Ruch: strzałki / WASD albo przyciski. Ukończenie: +1 punkt.</p>
+  <p class="muted" style="text-align:center;margin:4px 0 0">Ruch: strzałki / WASD albo przyciski. Ukończenie: +1 punkt (w trybie trudnym +2).</p>
 </div></div>
 
 <div class="overlay" id="ovCards"><div class="modal">
@@ -935,6 +935,7 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
   <div class="help-step">Gra ma <b>6 nocy</b>. Każda ma cel: łącznie skrojone plasterki (1 mln, 3 mln, 10 mln, 30 mln, 100 mln, 300 mln). Po osiągnięciu celu możesz zrobić <b>rebirth</b> — zaczynasz następną noc od zera.</div>
   <div class="help-step">Za noc dostajesz <b>punkty</b> — każdy daje na zawsze <b>+2% produkcji</b>. Potem wybierasz <b>1 z 3 kart</b> z bonusem na stałe (pozostałe zobaczysz, ale przepadają). Swoje karty zobaczysz w pauzie → „moje karty”.</div>
   <div class="help-step"><b>Minigierki:</b> po rebirthcie z nocy 1–5 grasz krótką 8-bitową scenkę, która odkrywa kawałek historii Mortadelona. Ruch strzałkami/WASD albo przyciskami na ekranie. Ukończenie daje <b>+1 punkt</b>. Można pominąć, ale wtedy bez nagrody.</div>
+  <div class="help-step"><b>Minigierki w trybie trudnym ☠:</b> to samo, ale trudniej — można <b>zginąć</b>. Gonią cię potwory, jest limit czasu, w piwnicy widzisz mniej, a przy stole możesz się ruszać tylko, gdy Mortadelon ma zamknięte oczy (miganie oczu = zaraz otworzy). Po śmierci próbujesz od nowa. Ukończenie daje <b>+2 punkty</b>.</div>
   <div class="help-step">W pauzie → „wybierz noc” wrócisz do każdej nocy, do której doszedłeś. Zapamiętywany jest postęp tylko najdalszej nocy.</div>
 
   <h3 class="helpH" id="h-zbyszek">9. Budka u Zbyszka</h3>
@@ -2900,61 +2901,98 @@ const MINI = [
    map:['####################','#..................#','#..................#','#..................#','#.......TTTT.......#','#......STTTTO......#','#.......TTTT.......#','#..................#','#..................#','#..................#','#..................#','#..................#','#.........P........#','#..................#','####################'],
    end:['Siadasz.','Talerz przed tobą jest pusty.','Ktoś po drugiej stronie stołu podaje ci plasterek.','To ty siedzisz przy stole.']}
 ];
-const mini = {on:false, lv:null, n:0, map:[], px:0, py:0, keys:{}, got:0, need:0, carry:false, done:false, ex:0, ey:0, eNext:0, light:false, raf:0, last:0, after:null, endIdx:-1, msgT:0};
+const mini = {on:false, lv:null, n:0, map:[], px:0, py:0, keys:{}, got:0, need:0, carry:false, done:false, dead:false, hard:false, en:[], light:false, raf:0, last:0, after:null, endIdx:-1, timeLeft:0, look:false, lookAt:0, moved:false};
 const MT = 8, MW = 20, MH = 15;
+// tryb trudny: kto goni (kafelek startu), jak szybko (ms na krok), limit czasu (s), promień światła
+const MINI_HARD = {
+  1: {en:[[18,13]], step:520, time:30},
+  2: {en:[[1,13]], step:470, time:35},
+  3: {en:[[1,5]], step:240, delay:1200, time:0},
+  4: {en:[[18,1]], step:560, time:45, radius:17},
+  5: {time:0}
+};
 function miniTile(x, y){ const r = mini.map[Math.floor(y / MT)]; return r ? r[Math.floor(x / MT)] || '#' : '#'; }
 const solid = c => c === '#' || c === 'C' || c === 'T' || c === 'L' || c === 'M' || c === 'O';
 function miniFree(x, y){ for (const [dx, dy] of [[0,0],[5,0],[0,5],[5,5]]) if (solid(miniTile(x+dx, y+dy))) return false; return true; }
 function miniSet(tx, ty, c){ const r = mini.map[ty]; mini.map[ty] = r.slice(0, tx) + c + r.slice(tx + 1); }
 function miniLoad(n){
-  const L = MINI[n - 1]; mini.lv = L; mini.n = n;
-  mini.map = L.map.slice(); mini.got = 0; mini.carry = false; mini.done = false; mini.endIdx = -1; mini.light = n !== 4;
+  const L = MINI[n - 1], H = mini.hard ? MINI_HARD[n] : null, now = performance.now();
+  mini.lv = L; mini.n = n;
+  mini.map = L.map.slice(); mini.got = 0; mini.carry = false; mini.done = false; mini.dead = false; mini.endIdx = -1; mini.light = n !== 4; mini.en = [];
   mini.need = L.map.join('').split('m').length - 1;
   mini.map.forEach((r, y) => { for (let x = 0; x < MW; x++){
     if (r[x] === 'P'){ mini.px = x*MT + 1; mini.py = y*MT + 1; miniSet(x, y, '.'); }
-    if (r[x] === 'E'){ mini.ex = x; mini.ey = y; miniSet(x, y, '.'); mini.eNext = performance.now() + 2500; }
+    if (r[x] === 'E'){ miniSet(x, y, '.'); if (!H) mini.en.push({x, y, step:330, next: now + 2500}); }
   }});
-  $('miniTitle').textContent = L.title; $('miniText').textContent = L.goal; $('miniNext').hidden = true;
+  if (H && H.en) for (const [x, y] of H.en) mini.en.push({x, y, step: H.step, next: now + (H.delay || 2000)});
+  mini.timeLeft = H && H.time ? H.time : 0;
+  mini.look = false; mini.lookAt = now + 2500; mini.moved = false;
+  $('miniTitle').textContent = (mini.hard ? '☠ ' : '') + L.title;
+  $('miniText').textContent = L.goal + (mini.hard ? (n === 5 ? ' Ruszaj się tylko, gdy on nie patrzy.' : ' Tu można zginąć.') : '');
+  $('miniNext').hidden = true;
 }
-function miniBFS(){   // zjadacz w szybie idzie najkrótszą drogą do gracza
+function miniBFS(e){   // goniący idzie najkrótszą drogą do gracza
   const tx = Math.floor((mini.px+3)/MT), ty = Math.floor((mini.py+3)/MT), key = (x,y) => y*MW+x;
-  const prev = new Map([[key(mini.ex, mini.ey), null]]), q = [[mini.ex, mini.ey]];
+  const prev = new Map([[key(e.x, e.y), null]]), q = [[e.x, e.y]];
   while (q.length){ const [x, y] = q.shift(); if (x === tx && y === ty) break;
     for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx = x+dx, ny = y+dy, k = key(nx, ny);
-      if (!prev.has(k) && mini.map[ny] && mini.map[ny][nx] && mini.map[ny][nx] !== '#'){ prev.set(k, key(x, y)); q.push([nx, ny]); } } }
+      if (!prev.has(k) && mini.map[ny] && mini.map[ny][nx] && !solid(mini.map[ny][nx])){ prev.set(k, key(x, y)); q.push([nx, ny]); } } }
   let k = key(tx, ty); if (!prev.has(k)) return;
-  while (prev.get(k) !== null && prev.get(k) !== key(mini.ex, mini.ey)) k = prev.get(k);
-  mini.ex = k % MW; mini.ey = Math.floor(k / MW);
+  while (prev.get(k) !== null && prev.get(k) !== key(e.x, e.y)) k = prev.get(k);
+  e.x = k % MW; e.y = Math.floor(k / MW);
 }
 function miniWin(){
   mini.done = true; mini.endIdx = 0; $('miniText').textContent = mini.lv.end[0]; $('miniNext').hidden = false; $('miniNext').textContent = 'dalej';
   if (mini.n === 2 || mini.n === 4) noise(.4, 300, .3); else sfx.gold && sfx.gold();
 }
+function miniDie(why){
+  if (mini.dead || mini.done) return;
+  mini.dead = true; mini.deadAt = performance.now();
+  sfx.scream ? sfx.scream() : noise(.8, 900, .5);
+  $('miniText').textContent = why + ' NIE ŻYJESZ.';
+  $('miniNext').hidden = false; $('miniNext').textContent = 'spróbuj jeszcze raz';
+}
 function miniStep(t){
   if (!mini.on) return;
   const dt = Math.min(0.05, (t - (mini.last || t)) / 1000); mini.last = t;
-  if (!mini.done){
+  if (!mini.done && !mini.dead){
     const k = mini.keys, sp = 42 * dt;
     let dx = (k.r ? 1 : 0) - (k.l ? 1 : 0), dy = (k.d ? 1 : 0) - (k.u ? 1 : 0);
+    const ox = mini.px, oy = mini.py;
     if (dx && miniFree(mini.px + dx*sp, mini.py)) mini.px += dx*sp;
     if (dy && miniFree(mini.px, mini.py + dy*sp)) mini.py += dy*sp;
+    const moving = mini.px !== ox || mini.py !== oy;
     const cx = Math.floor((mini.px+3)/MT), cy = Math.floor((mini.py+3)/MT), here = mini.map[cy][cx];
     const near = c => [[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([a,b]) => (mini.map[cy+b]||'')[cx+a] === c);
-    if (mini.n === 1){
-      if (!mini.carry && here === 'm'){ mini.carry = true; miniSet(cx, cy, '.'); $('miniText').textContent = 'Masz mortadelę. Zanieś ją panu Mietkowi.'; sfx.buy(); }
-      if (mini.carry && near('M')) miniWin();
-    } else if (mini.n === 2){
-      if (here === 'm'){ mini.got++; miniSet(cx, cy, '.'); sfx.buy(); $('miniText').textContent = 'Plasterki: ' + mini.got + '/' + mini.need + (mini.got >= mini.need ? ' — teraz na stół.' : ''); }
-      if (mini.got >= mini.need && near('T')) miniWin();
-    } else if (mini.n === 3){
-      if (t > mini.eNext){ miniBFS(); mini.eNext = t + 330; }
-      if (Math.abs(mini.ex*MT + 4 - (mini.px+3)) < 6 && Math.abs(mini.ey*MT + 4 - (mini.py+3)) < 6){
-        noise(.3, 900, .4); miniLoad(3); $('miniText').textContent = 'Złapał cię. Jeszcze raz — uciekaj szybciej.'; }
-      if (here === 'X') miniWin();
-    } else if (mini.n === 4){
-      if (near('B')){ mini.light = true; miniWin(); }
-    } else if (mini.n === 5){
-      if (here === 'S' || near('S')){ miniWin(); }
+    // limit czasu (tryb trudny)
+    if (mini.timeLeft > 0){ mini.timeLeft -= dt; if (mini.timeLeft <= 0){ mini.timeLeft = 0; miniDie('Czas minął.'); } }
+    // goniący
+    for (const e of mini.en){
+      if (t > e.next){ miniBFS(e); e.next = t + e.step; }
+      if (Math.abs(e.x*MT + 4 - (mini.px+3)) < 6 && Math.abs(e.y*MT + 4 - (mini.py+3)) < 6){
+        if (mini.hard) miniDie('Złapał cię.');
+        else { noise(.3, 900, .4); miniLoad(mini.n); $('miniText').textContent = 'Złapał cię. Jeszcze raz — uciekaj szybciej.'; }
+      }
+    }
+    // scenka 5 w trybie trudnym: „raz, dwa, trzy — Mortadelon patrzy”
+    if (mini.hard && mini.n === 5 && !mini.dead){
+      if (t > mini.lookAt){ mini.look = !mini.look; mini.lookAt = t + (mini.look ? 1300 + Math.random()*1700 : 1600 + Math.random()*2200); if (mini.look) tone(70, .5, .2, 50); }
+      if (mini.look && moving) miniDie('On patrzył.');
+    }
+    if (!mini.dead){
+      if (mini.n === 1){
+        if (!mini.carry && here === 'm'){ mini.carry = true; miniSet(cx, cy, '.'); $('miniText').textContent = 'Masz mortadelę. Zanieś ją panu Mietkowi.'; sfx.buy(); }
+        if (mini.carry && near('M')) miniWin();
+      } else if (mini.n === 2){
+        if (here === 'm'){ mini.got++; miniSet(cx, cy, '.'); sfx.buy(); $('miniText').textContent = 'Plasterki: ' + mini.got + '/' + mini.need + (mini.got >= mini.need ? ' — teraz na stół.' : ''); }
+        if (mini.got >= mini.need && near('T')) miniWin();
+      } else if (mini.n === 3){
+        if (here === 'X') miniWin();
+      } else if (mini.n === 4){
+        if (near('B')){ mini.light = true; miniWin(); }
+      } else if (mini.n === 5){
+        if (here === 'S' || near('S')) miniWin();
+      }
     }
   }
   miniDraw(t);
@@ -2975,38 +3013,57 @@ function miniDraw(t){
     if (ch === 's'){ c.fillStyle = '#5a4030'; c.fillRect(X+1, Y+1, 6, 2); c.fillRect(X+1, Y+3, 1, 4); c.fillRect(X+6, Y+3, 1, 4); }
     if (ch === 'S'){ c.fillStyle = '#7a5a3a'; c.fillRect(X+1, Y, 2, 8); c.fillRect(X+1, Y+4, 6, 2); }
   }
-  // postacie
   const face = (x, y, col, eye) => { c.fillStyle = col; c.fillRect(x, y, 6, 6); c.fillStyle = eye; c.fillRect(x+1, y+2, 1, 1); c.fillRect(x+4, y+2, 1, 1); };
   if (n === 1){ const mx = 10*MT, my = 8*MT; face(mx+1, my-4, mini.done && Math.floor(t/120)%2 ? '#d8d2c4' : '#c9b08a', mini.done ? '#c41d22' : '#000'); c.fillStyle = '#eee'; c.fillRect(mx, my+2, 8, 6); }
-  if (n === 5){ const ox = 12*MT, oy = 5*MT; face(ox+1, oy+1, '#cfc8b6', '#c41d22'); }
-  if (n === 3){ face(mini.ex*MT+1, mini.ey*MT+1, '#f4efe2', Math.floor(t/200)%2 ? '#c41d22' : '#600'); }
-  // gracz
+  if (n === 5){ const ox = 12*MT, oy = 5*MT;
+    // w trybie trudnym oczy: zamknięte (bezpiecznie), migają tuż przed otwarciem, otwarte (nie ruszaj się)
+    const warn = mini.hard && !mini.look && mini.lookAt - t < 450;
+    face(ox+1, oy+1, '#cfc8b6', !mini.hard ? '#c41d22' : mini.look ? '#ff2a2a' : warn && Math.floor(t/80)%2 ? '#c41d22' : '#cfc8b6');
+    if (mini.hard && !mini.look){ c.fillStyle = '#3a2e2a'; c.fillRect(ox+2, oy+3, 1, 1); c.fillRect(ox+5, oy+3, 1, 1); }
+    if (mini.hard && mini.look){ c.fillStyle = 'rgba(196,29,34,0.12)'; c.fillRect(0, 0, 160, 120); }
+  }
   const px = Math.round(mini.px), py = Math.round(mini.py);
+  const R = mini.hard && MINI_HARD[n] && MINI_HARD[n].radius ? MINI_HARD[n].radius : 26;
+  for (const e of mini.en){
+    const ex = e.x*MT + 4, ey = e.y*MT + 4;
+    if (!mini.light && Math.hypot(ex - px - 3, ey - py - 3) > R + 4) continue;   // w ciemności widać go tylko blisko
+    face(e.x*MT+1, e.y*MT+1, '#f4efe2', Math.floor(t/200)%2 ? '#c41d22' : '#600');
+  }
   if (n === 5 && mini.done){ face(px, py, '#cfc8b6', '#c41d22'); c.fillStyle = '#e6a0a4'; c.fillRect(px+1, py+4, 4, 1); }
   else { c.fillStyle = '#e8c45a'; c.fillRect(px+1, py, 4, 3); c.fillStyle = '#4a8ad4'; c.fillRect(px, py+3, 6, 3); if (mini.carry) { c.fillStyle = '#e6a0a4'; c.fillRect(px+5, py+2, 3, 2); } }
-  // ciemność w piwnicy: tylko krąg światła wokół gracza
   if (!mini.light){
-    const g = c.createRadialGradient(px+3, py+3, 4, px+3, py+3, 26); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.97)');
+    const g = c.createRadialGradient(px+3, py+3, 4, px+3, py+3, R); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.97)');
     c.fillStyle = g; c.fillRect(0, 0, 160, 120);
   }
-  // koniec scenki 2: ciemność i oczy
   if (mini.done && n === 2 && mini.endIdx >= 1){ c.fillStyle = '#000'; c.fillRect(0, 0, 160, 120); c.fillStyle = '#c41d22'; c.fillRect(76, 50, 3, 2); c.fillRect(84, 50, 3, 2); }
+  if (mini.timeLeft > 0 && !mini.done){ c.fillStyle = mini.timeLeft < 8 ? '#ff3b3b' : '#e8c45a'; c.font = '8px monospace'; c.fillText(Math.ceil(mini.timeLeft) + 's', 3, 9); }
+  // śmierć: czerwony ekran i maska
+  if (mini.dead){
+    const a = Math.min(1, (performance.now() - mini.deadAt) / 250);
+    c.fillStyle = `rgba(80,0,0,${0.85*a})`; c.fillRect(0, 0, 160, 120);
+    c.fillStyle = '#f4efe2'; c.fillRect(56, 22, 48, 60); c.fillStyle = '#000'; c.fillRect(64, 40, 10, 12); c.fillRect(86, 40, 10, 12);
+    c.fillStyle = '#c41d22'; c.fillRect(67, 44, 4, 4); c.fillRect(89, 44, 4, 4); c.fillStyle = '#1a0d0d'; c.fillRect(66, 64, 28, 6);
+    c.fillStyle = '#ff3b3b'; c.font = '12px monospace'; c.fillText('NIE ŻYJESZ', 44, 104);
+  }
 }
 function playMini(night, after){
   if (night < 1 || night > 5 || state.endless){ after(); return; }
-  mini.after = after; mini.on = true; mini.keys = {}; mini.last = 0;
+  mini.after = after; mini.on = true; mini.keys = {}; mini.last = 0; mini.hard = !!state.hard;
   miniLoad(night); openOverlay('ovMini');
+  $('miniSkip').textContent = 'pomiń (bez nagrody)';
   cancelAnimationFrame(mini.raf); mini.raf = requestAnimationFrame(miniStep);
 }
 function miniClose(reward){
   mini.on = false; cancelAnimationFrame(mini.raf);
-  if (reward){ state.prestigePoints += 1; state.miniDone = Object.assign({}, state.miniDone, {[mini.n]: true}); toast('Minigierka ukończona: +1 punkt', 'gold'); save(); }
+  const pts = mini.hard ? 2 : 1;
+  if (reward){ state.prestigePoints += pts; state.miniDone = Object.assign({}, state.miniDone, {[(mini.hard ? 'h' : '') + mini.n]: true}); toast('Minigierka ukończona: +' + pts + ' pkt', 'gold'); save(); }
   const a = mini.after; mini.after = null; if (a) a();
 }
 $('miniNext').addEventListener('click', () => {
+  if (mini.dead){ miniLoad(mini.n); return; }   // śmierć: od nowa
   if (!mini.done) return;
   mini.endIdx++;
-  if (mini.endIdx < mini.lv.end.length){ $('miniText').textContent = mini.lv.end[mini.endIdx]; if (mini.endIdx === mini.lv.end.length - 1) $('miniNext').textContent = 'zakończ (+1 pkt)'; noise(.15, 500, .15); }
+  if (mini.endIdx < mini.lv.end.length){ $('miniText').textContent = mini.lv.end[mini.endIdx]; if (mini.endIdx === mini.lv.end.length - 1) $('miniNext').textContent = 'zakończ (+' + (mini.hard ? 2 : 1) + ' pkt)'; noise(.15, 500, .15); }
   else miniClose(true);
 });
 $('miniSkip').addEventListener('click', () => miniClose(false));
