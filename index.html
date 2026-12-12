@@ -2088,13 +2088,22 @@ function startAmbient(){
   puff.connect(puffAmt).connect(air.gain); puff.start();
   // silnik: ciche, równe buczenie
   for (const [f, v] of [[98, .022], [196, .009], [294, .004]]){ const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.value = v; o.connect(g).connect(fanGain); o.start(); }
-  // Żarówka: wyraźne elektryczne buczenie 100 Hz z harmonicznymi, lekko falujące (gra zawsze, gdy świeci — także w ciszy przed zjadaczem)
+  // Świetlówka/żarówka: brzęczenie jak lampa jarzeniowa — 100 Hz z ostrymi harmonicznymi, lekkie dudnienie, syczenie i cienki pisk
   const bulb = a.createGain(); bulb.gain.value = 0; bulb.connect(bus.amb);
   const hum = a.createOscillator(); hum.type = 'sawtooth'; hum.frequency.value = 100;
-  const hbp = a.createBiquadFilter(); hbp.type = 'bandpass'; hbp.frequency.value = 520; hbp.Q.value = .7;   // wyższe tony — słychać też na głośniku telefonu
-  const hg = a.createGain(); hg.gain.value = .22; hum.connect(hbp).connect(hg).connect(bulb); hum.start();
-  const hum2 = a.createOscillator(); hum2.type = 'sine'; hum2.frequency.value = 400; const hg2 = a.createGain(); hg2.gain.value = .05; hum2.connect(hg2).connect(bulb); hum2.start();
-  const wob = a.createOscillator(), wg = a.createGain(); wob.frequency.value = .6; wg.gain.value = .05; wob.connect(wg).connect(hg.gain); wob.start();
+  const hhp = a.createBiquadFilter(); hhp.type = 'highpass'; hhp.frequency.value = 180;
+  const hlp = a.createBiquadFilter(); hlp.type = 'lowpass'; hlp.frequency.value = 2600;
+  const hg = a.createGain(); hg.gain.value = .13; hum.connect(hhp).connect(hlp).connect(hg).connect(bulb); hum.start();
+  const hum2 = a.createOscillator(); hum2.type = 'square'; hum2.frequency.value = 100.35;   // minimalnie rozstrojone = falujące dudnienie
+  const hbp = a.createBiquadFilter(); hbp.type = 'bandpass'; hbp.frequency.value = 850; hbp.Q.value = 1;
+  const hg2 = a.createGain(); hg2.gain.value = .05; hum2.connect(hbp).connect(hg2).connect(bulb); hum2.start();
+  const nb = a.createBuffer(1, a.sampleRate * 2, a.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random()*2 - 1;
+  const ns = a.createBufferSource(); ns.buffer = nb; ns.loop = true;
+  const nbp = a.createBiquadFilter(); nbp.type = 'bandpass'; nbp.frequency.value = 4200; nbp.Q.value = .8;
+  const ng = a.createGain(); ng.gain.value = .02; ns.connect(nbp).connect(ng).connect(bulb); ns.start();
+  const am = a.createOscillator(), amg = a.createGain(); am.frequency.value = 100; amg.gain.value = .016; am.connect(amg).connect(ng.gain); am.start();   // syczenie pulsuje w rytm prądu
+  const wh = a.createOscillator(); wh.frequency.value = 9600; const whg = a.createGain(); whg.gain.value = .005; wh.connect(whg).connect(bulb); wh.start();   // cienki pisk statecznika
+  const wob = a.createOscillator(), wg = a.createGain(); wob.frequency.value = .35; wg.gain.value = .03; wob.connect(wg).connect(hg.gain); wob.start();
   amb = {master, target:-1, fan: fanGain, fanTarget:-1, blade, puff, bulb, bulbTarget:-1};
 }
 setInterval(() => {   // żarówka czasem trzeszczy
