@@ -2315,7 +2315,7 @@ setInterval(() => {
     const base = (0.22 + stage()*0.04) * nightMult() * (has('glodwolno') ? 0.9 : 1) * (1 - zLv('puffer')*0.05);
     const darkBonus = blackout.on && state.night >= 4 ? 0.15 : 0;   // od nocy 4: w ciemności głód rośnie o 1,5%/s szybciej (5 s ≈ 20–35%)
     state.hunger = Math.min(100, Math.max(0, state.hunger + (base + evBonus + darkBonus - autoFeed/10)*k));
-    state.battery = Math.min(100, state.battery + lampVal('lad') * (has('bateria2') ? 2 : 1) * (1 + zLv('zapiek')*0.25) / 10*k);
+    if (!lampOn) state.battery = Math.min(100, state.battery + lampVal('lad') * (has('bateria2') ? 2 : 1) * (1 + zLv('zapiek')*0.25) / 10*k);
     if (state.hunger >= 100) jumpscare();
   }
   checkAchievements();
