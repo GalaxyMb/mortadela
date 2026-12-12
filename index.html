@@ -366,6 +366,7 @@ body.hats .hat{display:inline}
     <span class="zap" id="zap"><svg viewBox="0 0 300 300"><g fill="none" stroke="#e8f8ff" stroke-width="3" stroke-linejoin="bevel"><path d="M150 300 L140 240 L162 210 L138 170 L158 140"/><path d="M120 300 L128 250 L104 220 L120 190"/><path d="M182 300 L176 256 L198 228 L184 196"/></g></svg></span>
     <span class="warn" id="warn">COŚ IDZIE WENTYLACJĄ</span>
     <span class="nightTag" id="nightTag">NOC 1</span>
+    <span class="perfect" id="perfect" hidden title="Wszystkie osiągnięcia zdobyte">★ 100%</span>
   </button>
 
   <div class="nav" id="nav">
@@ -480,6 +481,12 @@ body.hats .hat{display:inline}
 .credits h3{font-size:40px;color:var(--red);font-weight:400;margin:0}
 .credits p{margin:2px 0;font-size:22px;color:var(--ink)}.credits .dim{color:var(--dim);font-size:18px}.credits .gold{color:var(--gold);font-size:28px}
 @keyframes credits{to{transform:translateY(-190%)}}
+.hud{position:relative}
+.scene.cam .perfect{display:none}
+.perfect{position:absolute;right:10px;top:8px;z-index:2;color:var(--gold);font-size:20px;letter-spacing:1px;text-shadow:0 0 8px #e8c45a88;animation:perfGlow 2.4s ease-in-out infinite;pointer-events:none}
+@keyframes perfGlow{50%{opacity:.6}}
+.ach-counter.done{color:var(--gold)}
+.slotbtn small .pc{color:var(--gold)}
 .hcap{margin:0 0 6px;text-align:center;color:var(--dim);font-size:16px}
 .hmock{display:flex;gap:6px;padding:10px;width:100%;box-sizing:border-box;flex-wrap:wrap;justify-content:center}
 .hmock .lamp{flex:1;min-width:110px;pointer-events:none}
@@ -1564,6 +1571,13 @@ function toast(text, type){
 }
 
 // ===== 6. OSIĄGNIĘCIA =====
+// 100%: wszystkie osiągnięcia (także ukryte) zdobyte na tym zapisie
+const achPercent = st => { const a = (st && st.achievements) || {}; return Math.floor(ACHIEVEMENTS.filter(x => a[x.id]).length / ACHIEVEMENTS.length * 100); };
+function updatePerfect(){
+  const full = achPercent(state) >= 100;
+  $('perfect').hidden = !full;
+  if (full && !state.perfectShown){ state.perfectShown = true; setTimeout(() => toast('★ 100%! Masz wszystkie osiągnięcia na tym zapisie.', 'gold'), 1500); save(); }
+}
 function checkAchievements(){
   for (const a of ACHIEVEMENTS){
     if (state.achievements[a.id]) continue;
@@ -1576,6 +1590,7 @@ function checkAchievements(){
       }
     } catch(e) {}
   }
+  updatePerfect();
 }
 function renderAchGrid(){
   const g = $('achGrid');
@@ -1586,7 +1601,10 @@ function renderAchGrid(){
     if (ok) unlocked++;
     return `<div class="ach${ok?' unlocked':''}"><div class="ico">${ok?a.ico:'?'}</div><div><div class="nm">${a.name}</div><div class="ds">${a.desc}</div></div></div>`;
   }).join('');
-  $('achCounter').textContent = unlocked + ' / ' + list.length + ' odblokowanych';
+  const pc = achPercent(state);
+  $('achCounter').textContent = unlocked + ' / ' + list.length + ' odblokowanych · ' + (pc >= 100 ? '★ 100% — UKOŃCZONE' : pc + '%');
+  $('achCounter').classList.toggle('done', pc >= 100);
+  updatePerfect();
 }
 
 // ===== 7. KAMERY =====
@@ -2677,7 +2695,8 @@ function fbStatus(t, bad){ const el = $('fbStatus'); el.textContent = t; el.clas
 function slotLabel(sv){
   if (!sv) return 'pusty — nowa gra';
   const mode = sv.endless ? 'nieskończony' : (sv.hard ? 'trudny, noc ' : 'noc ') + (sv.endless ? '' : (sv.night || 1));
-  return mode + ' · ' + fmtShort(sv.fed || 0) + ' plastrów';
+  const pc = achPercent(sv);
+  return mode + ' · ' + fmtShort(sv.fed || 0) + ' plastrów · ' + (pc >= 100 ? '<span class="pc">★ 100%</span>' : pc + '%');
 }
 function renderSlots(){
   const box = $('fbSlots');
@@ -2827,7 +2846,7 @@ $('btnImport').addEventListener('click', () => { const b = $('importBox'); b.hid
 function checkImport(){
   const v = $('importTxt').value.trim();
   importData = v ? codeToSave(v) : null;
-  $('importMsg').textContent = !v ? '' : importData ? 'kod poprawny: ' + slotLabel(importData) : 'to nie jest poprawny kod zapisu';
+  $('importMsg').textContent = !v ? '' : importData ? 'kod poprawny: ' + slotLabel(importData).replace(/<[^>]+>/g, '') : 'to nie jest poprawny kod zapisu';
   $('importMsg').classList.toggle('bad', !!v && !importData);
   renderImportTargets();
 }
