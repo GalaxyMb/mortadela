@@ -444,6 +444,7 @@ body.hats .hat{display:inline}
 .hfig{background:#000;border:1px solid #2f2926;margin:8px 0 2px;display:flex;justify-content:center;align-items:center;min-height:60px;overflow:hidden}
 .hfig svg{width:100%;max-width:280px;height:auto;max-height:210px;display:block}
 .hfigs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rate.penalty,#rate.penalty{color:var(--red)}
 .hcap{margin:0 0 6px;text-align:center;color:var(--dim);font-size:16px}
 .hmock{display:flex;gap:6px;padding:10px;width:100%;box-sizing:border-box;flex-wrap:wrap;justify-content:center}
 .hmock .lamp{flex:1;min-width:110px;pointer-events:none}
@@ -834,7 +835,7 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
   <div class="hfig" data-fig="mortadelon"></div><p class="hcap">Mortadelon. Siedzi przy stole i czeka.</p>
   <div class="help-step">Dotykaj sceny, żeby podawać mu plasterki mortadeli. Każdy plasterek liczy się do twojego wyniku. Możesz dotykać nawet kilkoma palcami naraz.</div>
   <div class="hfig" data-fig="hunger"></div>
-  <div class="help-step"><b>Głód</b> cały czas rośnie, a w późniejszych nocach szybciej. Każde karmienie go zbija (do 2% naraz). Gdy dojdzie do <b>100%</b>, Mortadelon się na ciebie rzuca: tracisz <b>30% plasterków</b>, ale grasz dalej.</div>
+  <div class="help-step"><b>Głód</b> cały czas rośnie, a w późniejszych nocach szybciej. Każde karmienie go zbija (do 2% naraz). Gdy dojdzie do <b>100%</b>, Mortadelon się na ciebie rzuca: tracisz <b>30% plasterków</b>, a przez <b>minutę</b> zarabiasz o <b>połowę mniej</b> (licznik obok zarobków). Grasz dalej.</div>
   <div class="help-step"><b>Etap fabuły</b> (w statystykach) rośnie razem z liczbą plasterków: 200, 2 tys., 20 tys., 200 tys. Z każdym etapem Mortadelon mówi straszniejsze rzeczy, szybciej głodnieje, a zjadacze chodzą szybciej.</div>
 
   <h3 class="helpH" id="h-sklep">2. Spiżarnia (sklep)</h3>
@@ -857,7 +858,7 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
   <div class="hfig" data-fig="buttons"></div>
   <div class="help-step"><b>Latarkę trzeba trzymać</b>: przycisk LATARKA, palec na obrazie kamery albo klawisz F/spacja. Dalekiego zjadacza trzeba świecić ok. <b>2 s</b> bez przerwy — pasek na przycisku pokazuje postęp. Puszczenie zaczyna liczenie od nowa.</div>
   <div class="help-step">Oświetlony zjadacz <b>stoi w miejscu</b>. Świecenie zużywa baterię (ok. 12%/s), a bateria ładuje się tylko, gdy latarka jest zgaszona. Na bliskiego zjadacza światło nie działa.</div>
-  <div class="help-step"><b>Ulepszenia latarki:</b> <b>Lepsze diody</b> — potwór w wencie i w drzwiach znika szybciej: 3 poziomy, 2 s → 1,75 s → 1,5 s → <b>1 s</b> (ostatni poziom jest bardzo drogi). <b>Większy akumulator</b> — mniejsze zużycie baterii (5 poziomów). <b>Ładowarka z PRL-u</b> — szybsze ładowanie (5 poziomów).</div>
+  <div class="help-step"><b>Ulepszenia latarki:</b> <b>Lepsze diody</b> — potwór w wencie i w drzwiach znika szybciej: 3 poziomy, 2 s → 1,75 s (5M) → 1,5 s (10M) → <b>1 s</b> (50M). <b>Większy akumulator</b> — mniejsze zużycie baterii (5 poziomów). <b>Ładowarka z PRL-u</b> — szybsze ładowanie (5 poziomów).</div>
 
   <h3 class="helpH" id="h-paral">6. Paralizator</h3>
   <div class="help-step">Działa tylko na <b>bliskiego</b> zjadacza (kroki 3–4) — od razu go przegania. Nie zużywa baterii, ale ładuje się <b>6 s</b>. Klawisz Z. Działa też, gdy jednocześnie trzymasz latarkę.</div>
@@ -1083,7 +1084,7 @@ function buyQuantity(it){
 function buyCost(it){ return bulkCost(it, buyQuantity(it)); }
 // Ulepszenia latarki: 5 poziomów każde. vals[poziom] = wartość na danym poziomie.
 const LAMP_UPS = [
-  {id:'diody', name:'Lepsze diody',       costs:[3000, 60000, 25000000], vals:[2000, 1750, 1500, 1000], unit:'potwór znika po', show:v => (v/1000).toFixed(2).replace(/0$/,'').replace('.',',') + ' s'},   // 3 poziomy, ostatni bardzo drogi
+  {id:'diody', name:'Lepsze diody',       costs:[5000000, 10000000, 50000000], vals:[2000, 1750, 1500, 1000], unit:'potwór znika po', show:v => (v/1000).toFixed(2).replace(/0$/,'').replace('.',',') + ' s'},   // 3 poziomy, ostatni bardzo drogi
   {id:'aku',   name:'Większy akumulator', base:1500, vals:[20, 15, 11, 7, 5, 3],       unit:'zużycie baterii', show:v => (v*0.6).toFixed(1).replace('.',',') + '%/s'},
   {id:'lad',   name:'Ładowarka z PRL-u',  base:2500, vals:[1.5, 2.5, 4, 6, 8, 11],      unit:'odnawianie',   show:v => '+' + String(v).replace('.',',') + '%/s'}
 ];
@@ -1141,8 +1142,9 @@ const zbAllMax = () => ZBYSZEK.every(z => zLv(z.id) >= z.costs.length);   // wsz
 const zbPoints = () => Math.max(0, (state.prestigePoints || 0) - (state.zbSpent || 0));
 const prestigeMult = () => 1 + state.prestigePoints * 0.02;
 const prestigeGain = () => Math.floor(Math.sqrt(Math.max(0, state.total) / 1e6));
-const perSec   = () => Math.floor(ITEMS.reduce((s,it)=> s + (it.perSec||0)*owned(it.id), 0) * prestigeMult() * (has('prod25') ? 1.25 : 1) * (1 + zLv('frytki')*0.2));
-const perClick = () => Math.floor((1 + ITEMS.reduce((s,it)=> s + (it.perClick||0)*owned(it.id), 0)) * prestigeMult() * (has('klik50') ? 1.5 : 1) * (1 + zLv('kotlet')*0.25));
+const penaltyMult = () => (state.penaltyLeft || 0) > 0 ? 0.5 : 1;   // po jumpscarze Mortadelona: −50% przez minutę
+const perSec   = () => Math.floor(penaltyMult() * ITEMS.reduce((s,it)=> s + (it.perSec||0)*owned(it.id), 0) * prestigeMult() * (has('prod25') ? 1.25 : 1) * (1 + zLv('frytki')*0.2));
+const perClick = () => Math.max(1, Math.floor(penaltyMult() * (1 + ITEMS.reduce((s,it)=> s + (it.perClick||0)*owned(it.id), 0)) * prestigeMult() * (has('klik50') ? 1.5 : 1) * (1 + zLv('kotlet')*0.25)));
 // krytyk: 5% bazowo + 0.5% za każdy tępy nóż, max 25%
 const critChance = () => Math.min(0.15, 0.02 + owned('noz') * 0.0025 + (has('krytyk') ? 0.03 : 0));   // 2% + 0,25% za nóż, max 15%
 function fmt(n){
@@ -1351,7 +1353,8 @@ function drawVentEyes(){
 let lastStage = -1;
 function render(){
   $('count').textContent = fmt(state.fed);
-  $('rate').textContent = fmt(perSec()) + '/s · ' + fmt(perClick()) + '/klik';
+  $('rate').textContent = fmt(perSec()) + '/s · ' + fmt(perClick()) + '/klik' + (state.penaltyLeft > 0 ? ' · −50% (' + Math.ceil(state.penaltyLeft/1000) + ' s)' : '');
+  $('rate').classList.toggle('penalty', state.penaltyLeft > 0);
   const h = Math.round(state.hunger);
   $('hunger').style.width = h + '%'; $('hv').textContent = h + '%';
   $('hunger').classList.toggle('calm', h < 30);
@@ -1925,8 +1928,9 @@ function jumpscare(){
     j.classList.remove('on');
     const lost = Math.floor(state.fed * (has('jump15') ? 0.15 : 0.3));
     state.fed = Math.max(0, state.fed - lost); state.hunger = 55;
+    state.penaltyLeft = 60000;   // przez minutę gry zarabiasz o połowę mniej
     say('NASTĘPNYM RAZEM ZJEM CIEBIE. (-' + fmtShort(lost) + ')', true);
-    toast('Jumpscare! −' + fmtShort(lost) + ' plastrów', 'danger');
+    toast('Jumpscare! −' + fmtShort(lost) + ' plastrów i −50% zarobków przez minutę', 'danger');
     render(); checkAchievements();
     setTimeout(() => jsBusy = false, 3000);
   }, 1100);
@@ -2436,6 +2440,7 @@ setInterval(() => {
   const now = Date.now(), k = Math.min(10, (now - lastTick) / 100); lastTick = now;
   if (isPaused()) return;
   state.stats.playTime += now - (lastTick - (k*100));  // przybliżony czas
+  if (state.penaltyLeft > 0) state.penaltyLeft = Math.max(0, state.penaltyLeft - k*100);   // kara liczy się tylko, gdy grasz
   const ps = perSec();
   state.fed += ps/10*k; state.total += ps/10*k;
   if (state.endless){ state.endlessEarned += ps/10*k; checkEndlessCard(); }
