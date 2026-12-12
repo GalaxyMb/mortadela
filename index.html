@@ -626,6 +626,7 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
     <button class="btn" id="btnStats">statystyki</button>
     <button class="btn" id="btnAch">osiągnięcia</button>
     <button class="btn" id="btnSound">dźwięki</button>
+    <button class="btn" id="btnKeys" hidden>klawisze</button>
     <button class="btn" id="btnSave">wybór zapisu</button>
     <button class="btn" id="helpBtn">pomoc</button>
     <button class="btn danger" id="btnHard" hidden>tryb trudny</button>
@@ -651,6 +652,17 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
     </div>
     <button class="btn" id="critSnd">dźwięk krytyka: wł.</button>
     <p class="muted" style="text-align:center;margin:0">Wenty, drzwi, wiatrak i potwory słychać zawsze — reguluje je tylko głośność ogólna.</p>
+    <button class="btn gold" data-back>wróć</button>
+  </div>
+</div></div>
+
+<div class="overlay" id="ovKeys"><div class="modal">
+  <button class="close" data-back>×</button>
+  <h2>klawisze</h2>
+  <p class="muted">Kliknij akcję i wciśnij nowy klawisz. Esc anuluje. Pauza to zawsze Esc albo P.</p>
+  <div class="menu">
+    <div id="keyList"></div>
+    <button class="btn" id="keysReset">przywróć domyślne</button>
     <button class="btn gold" data-back>wróć</button>
   </div>
 </div></div>
@@ -856,12 +868,12 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
 
   <h3 class="helpH" id="h-latarka">5. Latarka</h3>
   <div class="hfig" data-fig="buttons"></div>
-  <div class="help-step"><b>Latarkę trzeba trzymać</b>: przycisk LATARKA, palec na obrazie kamery albo klawisz X. Dalekiego zjadacza trzeba świecić ok. <b>2 s</b> bez przerwy — pasek na przycisku pokazuje postęp. Puszczenie zaczyna liczenie od nowa.</div>
+  <div class="help-step"><b>Latarkę trzeba trzymać</b>: przycisk LATARKA, palec na obrazie kamery albo klawisz (domyślnie X). Dalekiego zjadacza trzeba świecić ok. <b>2 s</b> bez przerwy — pasek na przycisku pokazuje postęp. Puszczenie zaczyna liczenie od nowa.</div>
   <div class="help-step">Oświetlony zjadacz <b>stoi w miejscu</b>. Świecenie zużywa baterię (ok. 12%/s), a bateria ładuje się tylko, gdy latarka jest zgaszona. Na bliskiego zjadacza światło nie działa.</div>
   <div class="help-step"><b>Ulepszenia latarki:</b> <b>Lepsze diody</b> — potwór w wencie i w drzwiach znika szybciej: 3 poziomy, 2 s → 1,75 s (5M) → 1,5 s (10M) → <b>1 s</b> (50M). <b>Większy akumulator</b> — mniejsze zużycie baterii (5 poziomów). <b>Ładowarka z PRL-u</b> — szybsze ładowanie (5 poziomów).</div>
 
   <h3 class="helpH" id="h-paral">6. Paralizator</h3>
-  <div class="help-step">Działa tylko na <b>bliskiego</b> zjadacza (kroki 3–4) — od razu go przegania. Nie zużywa baterii, ale ładuje się <b>6 s</b>. Klawisz C. Działa też, gdy jednocześnie trzymasz latarkę.</div>
+  <div class="help-step">Działa tylko na <b>bliskiego</b> zjadacza (kroki 3–4) — od razu go przegania. Nie zużywa baterii, ale ładuje się <b>6 s</b>. Klawisz domyślnie C. Działa też, gdy jednocześnie trzymasz latarkę.</div>
 
   <h3 class="helpH" id="h-swiatlo">7. Zgaszone światło</h3>
   <div class="help-step">Czasem żarówka gaśnie. Widać wtedy tylko oczy Mortadelona i <b>nie da się go karmić</b>. W zwykłej grze światło wraca samo po kilku sekundach. W trybie trudnym od nocy 4 trzeba znaleźć bezpiecznik (rozdział 10), a w ciemności od nocy 4 głód rośnie szybciej.</div>
@@ -902,11 +914,12 @@ kbd{border:1px solid #5a524a;border-bottom-width:3px;padding:0 5px;font:inherit;
 
   <h3 class="helpH" id="h-klaw">12. Sterowanie</h3>
   <div class="keys">
-    <span><kbd>dotyk / klik</kbd> karmienie</span><span><kbd>← →</kbd> kamery wentów</span>
-    <span><kbd>↓</kbd> drzwi</span><span><kbd>↑</kbd> pokój</span>
-    <span><kbd>X</kbd> latarka (trzymaj)</span><span><kbd>C</kbd> paralizator</span>
+    <span><kbd>dotyk / klik</kbd> karmienie</span><span><kbd data-k="left"></kbd> <kbd data-k="right"></kbd> kamery wentów</span>
+    <span><kbd data-k="door"></kbd> drzwi</span><span><kbd data-k="room"></kbd> pokój</span>
+    <span><kbd data-k="lamp"></kbd> latarka (trzymaj)</span><span><kbd data-k="taser"></kbd> paralizator</span>
     <span><kbd>Esc</kbd> / <kbd>P</kbd> pauza</span>
   </div>
+  <div class="help-step">Na komputerze klawisze zmienisz w pauzie → „klawisze”.</div>
   <div class="help-step">Gra ma też kilka ukrytych sekretów. Szukaj sam.</div>
   <div class="actions"><button class="btn" data-close>rozumiem</button></div>
 </div></div>
@@ -1577,20 +1590,39 @@ function closeDoor(){
   doorOpen = false; $('doorPanel').classList.remove('open'); $('doorHint').textContent = Date.now() < hak.doorJamUntil ? 'zacięte: szarpnij 3 razy' : 'dotknij drzwi, żeby otworzyć';
   clearTimeout(doorTimer); render();
 }
-document.addEventListener('keyup', e => { if (['x','X','f','F',' '].includes(e.key)) stopLamp(); });
+document.addEventListener('keyup', e => { if (normKey(e.key) === keyOf('lamp')) stopLamp(); });
+// Klawisze — na komputerze można je zmienić w pauzie → „klawisze”
+const KEY_DEF = {lamp:'x', taser:'c', left:'ArrowLeft', right:'ArrowRight', door:'ArrowDown', room:'ArrowUp'};
+const KEY_NAMES = {lamp:'latarka (trzymaj)', taser:'paralizator', left:'kamera w lewo', right:'kamera w prawo', door:'drzwi', room:'pokój'};
+const keyOf = a => (state.keys && state.keys[a]) || KEY_DEF[a];
+const normKey = k => k.length === 1 ? k.toLowerCase() : k;
+const keyLabel = k => ({ArrowLeft:'←', ArrowRight:'→', ArrowUp:'↑', ArrowDown:'↓', ' ':'spacja', Enter:'Enter', Shift:'Shift', Control:'Ctrl', Alt:'Alt', Tab:'Tab'})[k] || (k.length === 1 ? k.toUpperCase() : k);
+let keyWait = null;   // akcja czekająca na nowy klawisz
 document.addEventListener('keydown', e => {
+  if (keyWait){   // zmiana klawisza
+    e.preventDefault();
+    if (e.key !== 'Escape' && e.key !== 'p' && e.key !== 'P'){
+      const k = normKey(e.key);
+      state.keys = Object.assign({}, KEY_DEF, state.keys || {});
+      const other = Object.keys(state.keys).find(a => a !== keyWait && state.keys[a] === k);
+      if (other) state.keys[other] = state.keys[keyWait];   // klawisz był zajęty — zamiana miejscami
+      state.keys[keyWait] = k; save();
+    }
+    keyWait = null; renderKeys(); return;
+  }
   if (e.key === 'Escape' || e.key === 'p' || e.key === 'P'){
     if ($('ovCards').classList.contains('on') || $('ovEnd').classList.contains('on')) return;
     if (document.querySelector('.overlay.on')) closeAllOverlays(); else openOverlay('ovPause');
     return;
   }
   if (document.querySelector('.overlay.on')) return;   // okienko otwarte — klawisze nie sterują grą
-  if (e.key === 'ArrowDown' && doorOn()){ e.preventDefault(); codeInput('door'); setView('door'); }
-  else if (e.key === 'ArrowUp'){ e.preventDefault(); codeInput('room'); setView('room'); }
-  else if (e.key === 'ArrowLeft'){ e.preventDefault(); codeInput('left'); setView(view === 'right' ? 'room' : 'left'); }
-  else if (e.key === 'ArrowRight'){ e.preventDefault(); codeInput('right'); setView(view === 'left' ? 'room' : 'right'); }
-  else if (['x','X','f','F',' '].includes(e.key) && view !== 'room'){ e.preventDefault(); if (!e.repeat) useLamp(); }   // X (oraz F/spacja): latarka
-  else if (['c','C','z','Z'].includes(e.key) && view !== 'room'){ e.preventDefault(); if (!e.repeat) useTaser(); }   // C (oraz Z): paralizator
+  const k = normKey(e.key);
+  if (k === keyOf('door') && doorOn()){ e.preventDefault(); codeInput('door'); setView('door'); }
+  else if (k === keyOf('room')){ e.preventDefault(); codeInput('room'); setView('room'); }
+  else if (k === keyOf('left')){ e.preventDefault(); codeInput('left'); setView(view === 'right' ? 'room' : 'left'); }
+  else if (k === keyOf('right')){ e.preventDefault(); codeInput('right'); setView(view === 'left' ? 'room' : 'right'); }
+  else if (k === keyOf('lamp') && view !== 'room'){ e.preventDefault(); if (!e.repeat) useLamp(); }
+  else if (k === keyOf('taser') && view !== 'room'){ e.preventDefault(); if (!e.repeat) useTaser(); }
 });
 
 // ===== 8. LATARKA =====
@@ -2225,6 +2257,15 @@ function closeAllOverlays(){ document.querySelectorAll('.overlay.on').forEach(o 
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeAllOverlays));
 document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => openOverlay('ovPause')));
 $('btnSound').addEventListener('click', () => openOverlay('ovSound'));
+// klawisze: tylko na komputerze (mysz + klawiatura)
+const IS_PC = matchMedia('(hover: hover) and (pointer: fine)').matches;
+$('btnKeys').hidden = !IS_PC;
+function renderKeys(){
+  $('keyList').innerHTML = Object.keys(KEY_DEF).map(a => `<button class="slotbtn${keyWait === a ? ' on' : ''}" data-act="${a}"><span>${KEY_NAMES[a]}</span><small>${keyWait === a ? 'wciśnij klawisz...' : '<kbd>' + keyLabel(keyOf(a)) + '</kbd>'}</small></button>`).join('');
+  $('keyList').querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => { keyWait = b.dataset.act; renderKeys(); }));
+}
+$('btnKeys').addEventListener('click', () => { keyWait = null; renderKeys(); openOverlay('ovKeys'); });
+$('keysReset').addEventListener('click', () => { state.keys = Object.assign({}, KEY_DEF); keyWait = null; save(); renderKeys(); toast('Przywrócono domyślne klawisze', 'gold'); });
 $('btnSave').addEventListener('click', () => openOverlay('ovSave'));
 document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o && o.id !== 'ovCards' && o.id !== 'ovEnd'){ o.classList.remove('on'); syncPause(); } }));
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
@@ -2497,14 +2538,14 @@ const cloud = {doc:null, ready:false, busy:false};
 function cloudStatus(text, bad){ const el = $('cloud'); el.textContent = 'chmura: ' + text; el.classList.toggle('bad', !!bad); }
 const progressOf = st => (st && st.stats && st.stats.totalEarned) || (st && st.total) || 0;
 function applySave(saved){
-  const def = defaultState(), muted = state.muted;
+  const def = defaultState(), muted = state.muted, keys = state.keys;
   state = Object.assign(def, saved);
   state.stats = Object.assign(defaultState().stats, saved.stats || {});
   state.owned = saved.owned || {}; state.achievements = saved.achievements || {};
   state.lampLv = Object.assign({diody:0, aku:0, lad:0}, saved.lampLv || {}); clampLamp();
   if (!(state.fed >= 0)) state.fed = 0;
   if (!(state.hunger >= 0) || state.hunger > 100) state.hunger = 40;
-  state.muted = muted; state.seenHelp = true;
+  state.muted = muted; state.seenHelp = true; if (keys) state.keys = keys;   // klawisze to ustawienie urządzenia, nie zapisu
   lastStage = -1;
   document.querySelectorAll('.multbtn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mult) === String(state.buyMult)));
   save(); render(); renderAchGrid();
@@ -2758,6 +2799,7 @@ function helpFig(el){
   });
 }
 function buildHelp(){
+  document.querySelectorAll('#ovHelp kbd[data-k]').forEach(k => k.textContent = keyLabel(keyOf(k.dataset.k)));
   document.querySelectorAll('#ovHelp .hfig').forEach(helpFig);
   $('helpZb').innerHTML = ZBYSZEK.map(z => `<div><b>${z.name}</b> — ${z.show(1)} (poziom 1, maks. ${z.costs.length})</div>`).join('');
 }
