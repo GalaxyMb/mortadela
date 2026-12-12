@@ -3259,6 +3259,7 @@ function miniStep(t){
   mini.raf = requestAnimationFrame(miniStep);
 }
 function miniDraw(t){
+  if (window.__devNoDark) mini.light = true;   // tylko wersja DEV: wyłączona ciemność
   const c = $('miniCv').getContext('2d'), L = mini.lv;
   c.fillStyle = '#0a0808'; c.fillRect(0, 0, 160, 120);
   const pal = {'#':'#3a2e2a', C:'#7a5a3a', T:'#6b4a2a', L:'#5a7a8a', F:'#5a7a8a', M:'#0a0808', O:'#0a0808', S:'#4a3a2a', B:'#777', X:'#2a2a2a', s:'#3a2a20'};
@@ -3621,6 +3622,7 @@ function cutCredits(){
     <h4>minigierki</h4>
     ${[1,2,3,4,5].map(n => add('mini ' + n, () => { const h = state.hard; state.hard = false; playMini(n, () => { state.hard = h; closeOv(); toast('DEV: koniec minigierki ' + n, 'success'); }); })).join('')}<br>
     ${[1,2,3,4,5].map(n => add('☠ mini ' + n, () => { const h = state.hard; state.hard = true; playMini(n, () => { state.hard = h; closeOv(); toast('DEV: koniec trudnej minigierki ' + n, 'success'); }); })).join('')}
+    ${add('ciemność w minigierkach: wł.', () => { window.__devNoDark = !window.__devNoDark; const b = document.querySelector('[data-dev="ciemność w minigierkach: wł."]'); if (b) b.textContent = 'ciemność w minigierkach: ' + (window.__devNoDark ? 'WYŁ.' : 'wł.'); toast('DEV: ciemność ' + (window.__devNoDark ? 'wyłączona' : 'włączona (od następnej minigierki)'), 'success'); })}
     <h4>zakończenia i sceny</h4>
     ${add('cutscenka zwykła', () => cutNormal(() => closeOv()))}${add('cutscenka trudna', () => cutHard(() => closeOv()))}
     ${add('napisy końcowe', () => runCut([[100, () => cutCredits()], [21000, () => {}]], () => closeOv()))}${add('☠ stół (final)', () => playMiniFinal(() => { closeOv(); toast('DEV: koniec stołu', 'success'); }))}

@@ -3238,6 +3238,7 @@ function miniStep(t){
   mini.raf = requestAnimationFrame(miniStep);
 }
 function miniDraw(t){
+  if (window.__devNoDark) mini.light = true;   // tylko wersja DEV: wyłączona ciemność
   const c = $('miniCv').getContext('2d'), L = mini.lv;
   c.fillStyle = '#0a0808'; c.fillRect(0, 0, 160, 120);
   const pal = {'#':'#3a2e2a', C:'#7a5a3a', T:'#6b4a2a', L:'#5a7a8a', F:'#5a7a8a', M:'#0a0808', O:'#0a0808', S:'#4a3a2a', B:'#777', X:'#2a2a2a', s:'#3a2a20'};
