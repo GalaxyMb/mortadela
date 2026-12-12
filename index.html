@@ -456,6 +456,10 @@ body.hats .hat{display:inline}
 .slotbtn{display:flex;justify-content:space-between;align-items:center;width:100%;background:#0d0c0b;border:1px solid #2f2926;color:var(--ink);padding:8px 12px;font:inherit;font-size:19px;min-height:44px;cursor:pointer;text-align:left}
 .slotbtn.on{border-color:var(--gold);color:var(--gold)}
 .slotbtn small{color:var(--dim);font-size:16px}
+.iobox{display:flex;flex-direction:column;gap:6px}
+.iobox textarea{width:100%;box-sizing:border-box;height:84px;background:#0d0c0b;border:1px solid #2f2926;color:var(--ink);font:15px monospace;padding:6px;resize:vertical;word-break:break-all}
+.iobox .muted{margin:0;text-align:center}
+.iowarn{border:1px solid var(--red,#c33);padding:8px;display:flex;flex-direction:column;gap:6px;text-align:center;color:var(--pink)}
 .item:disabled{opacity:.35;cursor:not-allowed}
 .item:not(:disabled):hover{border-color:var(--red)}
 .item.afford{border-color:#3d6a3a}
@@ -645,6 +649,18 @@ body.hats .hat{display:inline}
       <div id="fbSlots" hidden></div>
       <button class="btn" id="fbLogout" hidden>wyloguj</button>
       <p class="cloud" id="fbStatus">bez logowania: 1 zapis na tym urządzeniu</p>
+    </div>
+    <button class="btn" id="btnExport">eksportuj zapis (kod)</button>
+    <div id="exportBox" class="iobox" hidden>
+      <p class="muted">Skopiuj ten kod i wklej go na stronie gry w „importuj zapis”.</p>
+      <textarea id="exportTxt" readonly></textarea>
+      <button class="btn" id="exportCopy">kopiuj kod</button>
+    </div>
+    <button class="btn" id="btnImport" hidden>importuj zapis (kod)</button>
+    <div id="importBox" class="iobox" hidden>
+      <textarea id="importTxt" placeholder="wklej tutaj kod zapisu"></textarea>
+      <p class="cloud" id="importMsg"></p>
+      <div id="importTargets"></div>
     </div>
     <button class="btn gold" data-back>wróć</button>
   </div>
@@ -2533,6 +2549,76 @@ $('fbLogin').addEventListener('click', async () => {
 $('fbLogout').addEventListener('click', async () => { await fbSaveSlot(); fb.lib.auth.signOut(fb.auth); toast('Wylogowano. Grasz na zapisie z urządzenia.', 'gold'); });
 setInterval(() => { if (!document.hidden) fbSaveSlot(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) fbSaveSlot(); });
+
+// ===== 18c. EKSPORT / IMPORT ZAPISU (kod tekstowy) =====
+// Eksport działa wszędzie (np. z wersji w Claude), import — na stronie gry, z wyborem miejsca.
+function saveToCode(st){
+  const bytes = new TextEncoder().encode(JSON.stringify(st));
+  let bin = ''; for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  return 'MORTADELA1:' + btoa(bin);
+}
+function codeToSave(code){
+  code = (code || '').trim().replace(/\s+/g, '');
+  if (!code.startsWith('MORTADELA1:')) return null;
+  try {
+    const bin = atob(code.slice(11)), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const st = JSON.parse(new TextDecoder().decode(bytes));
+    return st && typeof st === 'object' && 'fed' in st ? st : null;
+  } catch(e){ return null; }
+}
+$('btnExport').addEventListener('click', () => {
+  const box = $('exportBox'); box.hidden = !box.hidden;
+  if (!box.hidden){ save(); $('exportTxt').value = saveToCode(state); }
+});
+$('exportCopy').addEventListener('click', async () => {
+  const t = $('exportTxt');
+  try { await navigator.clipboard.writeText(t.value); toast('Skopiowano kod zapisu', 'success'); }
+  catch(e){ t.focus(); t.select(); try { document.execCommand('copy'); toast('Skopiowano kod zapisu', 'success'); } catch(_) { toast('Zaznacz kod i skopiuj go ręcznie', 'danger'); } }
+});
+let importData = null;
+const localHasSave = () => (state.total || 0) > 0 || progressOf(state) > 0 || (state.night || 1) > 1 || state.endless;
+function renderImportTargets(){
+  const box = $('importTargets');
+  if (!importData){ box.innerHTML = ''; return; }
+  const targets = fb.user && fb.ready
+    ? [1,2,3].map(n => ({id: 's' + n, name: 'SLOT ' + n, used: !!fb.slots[n], info: slotLabel(fb.slots[n])}))
+    : [{id: 'local', name: 'TO URZĄDZENIE', used: localHasSave(), info: localHasSave() ? slotLabel(state) : 'pusty'}];
+  box.innerHTML = '<p class="muted">Gdzie wczytać ten zapis?</p>' + targets.map(t =>
+    `<button class="slotbtn" data-t="${t.id}" data-used="${t.used ? 1 : 0}"><span>${t.name}</span><small>${t.info}</small></button>`).join('');
+  box.querySelectorAll('.slotbtn').forEach(b => b.addEventListener('click', () => {
+    const t = targets.find(x => x.id === b.dataset.t);
+    if (!t.used){ doImport(t.id); return; }
+    // ostrzeżenie przed nadpisaniem
+    box.innerHTML = `<div class="iowarn"><b>${t.name} ma już zapis:</b><span>${t.info}</span><span>Nadpisać go importowanym zapisem? Tego nie da się cofnąć.</span>
+      <button class="btn danger" id="impYes">nadpisz</button><button class="btn" id="impNo">anuluj</button></div>`;
+    $('impYes').addEventListener('click', () => doImport(t.id));
+    $('impNo').addEventListener('click', renderImportTargets);
+  }));
+}
+async function doImport(target){
+  const data = importData; if (!data) return;
+  if (target === 'local'){ applySave(data); applyNightStart(); toast('Zapis zaimportowany', 'gold'); }
+  else {
+    const n = +target.slice(1);
+    if (n === fb.active){ applySave(data); applyNightStart(); await fbSaveSlot(); }
+    else {
+      try { await fb.lib.fs.setDoc(slotRef(n), {save: JSON.stringify(data), savedAt: Date.now(), progress: progressOf(data)}); fb.slots[n] = data; }
+      catch(e){ toast('Nie udało się zapisać w chmurze', 'danger'); return; }
+    }
+    toast('Zapis zaimportowany do slotu ' + n, 'gold'); renderSlots();
+  }
+  importData = null; $('importTxt').value = ''; $('importMsg').textContent = ''; $('importBox').hidden = true; renderImportTargets();
+}
+$('btnImport').addEventListener('click', () => { const b = $('importBox'); b.hidden = !b.hidden; if (!b.hidden) $('importTxt').focus(); });
+$('importTxt').addEventListener('input', () => {
+  const v = $('importTxt').value.trim();
+  importData = v ? codeToSave(v) : null;
+  $('importMsg').textContent = !v ? '' : importData ? 'kod poprawny: ' + slotLabel(importData) : 'to nie jest poprawny kod zapisu';
+  $('importMsg').classList.toggle('bad', !!v && !importData);
+  renderImportTargets();
+});
+if (FB_ON) $('btnImport').hidden = false;
 
 // ===== 19. INICJALIZACJA =====
 applyNightStart();
