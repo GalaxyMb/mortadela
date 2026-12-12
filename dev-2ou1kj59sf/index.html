@@ -184,6 +184,8 @@ body.hats .hat{display:inline}
         <filter id="soft" x="-20%" y="-5%" width="140%" height="110%"><feGaussianBlur stdDeviation="6"/></filter>
         <radialGradient id="cone" cx="50%" cy="0%" r="90%"><stop offset="0" stop-color="#e8dca0" stop-opacity=".45"/><stop offset="1" stop-color="#e8dca0" stop-opacity="0"/></radialGradient>
         <radialGradient id="skin" cx="45%" cy="35%" r="70%"><stop id="sk1" offset="0" stop-color="#c9c7ae"/><stop id="sk2" offset="1" stop-color="#6d6c5a"/></radialGradient>
+        <linearGradient id="mShirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34332d"/><stop offset="1" stop-color="#1f1e1a"/></linearGradient>
+        <radialGradient id="mShade" cx="50%" cy="30%" r="70%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
         <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       </defs>
       <rect width="300" height="300" fill="#0d0c0b"/>
@@ -217,19 +219,39 @@ body.hats .hat{display:inline}
       </g>
       <!-- ZWISAK: zwiesza się z ciemnej dziury w suficie za postacią, trzymając się jej długimi rękami. Worek na głowie, jedno żółte oko -->
       <g id="hak" opacity="0" style="transition:opacity 1.2s" transform="translate(-74 6)">
-        <ellipse cx="150" cy="4" rx="58" ry="14" fill="#030202"/>
-        <g fill="none" stroke="#2a2420" stroke-width="6" stroke-linecap="round"><path d="M112 100 Q100 50 112 6"/><path d="M188 100 Q200 50 188 6"/></g>
-        <path d="M108 96 Q96 160 104 224 L196 224 Q204 160 192 96 Q150 82 108 96Z" fill="#2e2a26"/>
-        <g fill="none" stroke="#1c1916" stroke-width="2" opacity=".8"><path d="M122 110 Q118 160 124 220"/><path d="M150 102 Q146 160 150 222"/><path d="M178 110 Q182 160 176 220"/></g>
-        <ellipse cx="150" cy="70" rx="27" ry="31" fill="#7a6648"/>
-        <g stroke="#4a3a28" stroke-width="1" opacity=".6"><path d="M128 56 H172 M126 66 H174 M126 76 H174 M130 86 H170"/></g>
-        <g class="hat" transform="translate(150 42) rotate(10) scale(0.9)"><path d="M-12 0 L0 -30 L12 0Z" fill="#e8c45a"/><path d="M-8 -9 L8 -9 M-5 -18 L5 -18" stroke="#c41d22" stroke-width="3"/><path d="M-12 0 L12 0" stroke="#4a8ad4" stroke-width="3"/><circle cx="0" cy="-31" r="4" fill="#e6a0a4"/></g>
-        <circle cx="140" cy="64" r="6" fill="#060404"/><circle id="hakEye" cx="140" cy="64" r="2.8" fill="#e8d24a" filter="url(#glow)"/>
-        <path d="M134 84 Q150 92 166 84" fill="none" stroke="#2a1a10" stroke-width="2"/>
-        <g stroke="#2a1a10" stroke-width="1.4"><path d="M138 82 v6 M144 85 v6 M150 86 v6 M156 85 v6 M162 82 v6"/></g>
+        <ellipse cx="150" cy="4" rx="60" ry="15" fill="#030202"/>
+        <g fill="none" stroke="#1d1a17" stroke-width="1.2"><path d="M90 6 l-8 6 l-5 -2 M210 6 l9 5 l4 -3 M118 16 l-4 9 M184 16 l5 8"/></g>
+        <g class="hakSway">
+          <!-- długie ręce trzymające się krawędzi dziury -->
+          <g fill="none" stroke-linecap="round">
+            <path d="M116 104 Q86 70 98 34 Q102 16 108 8" stroke="#3a332c" stroke-width="7"/>
+            <path d="M184 104 Q214 70 202 34 Q198 16 192 8" stroke="#3a332c" stroke-width="7"/>
+            <path d="M98 36 l-3 -2 M202 36 l3 -2" stroke="#4d453c" stroke-width="5"/>
+            <g stroke="#5a5046" stroke-width="2.2"><path d="M104 9 q-2 -8 4 -10 M108 9 q0 -9 6 -9 M112 10 q2 -8 7 -7"/><path d="M196 9 q2 -8 -4 -10 M192 9 q0 -9 -6 -9 M188 10 q-2 -8 -7 -7"/></g>
+          </g>
+          <!-- poszarpana szata -->
+          <path d="M108 96 Q96 160 102 216 L110 230 L118 216 L126 234 L136 218 L146 236 L156 218 L166 232 L176 216 L186 228 L198 214 Q204 160 192 96 Q150 82 108 96Z" fill="#2e2a26"/>
+          <g fill="none" stroke="#1c1916" stroke-width="2" opacity=".8"><path d="M122 110 Q118 160 124 214"/><path d="M150 102 Q146 160 150 218"/><path d="M178 110 Q182 160 176 212"/></g>
+          <path d="M132 150 l8 10 l-6 4 M168 176 l-7 9 l6 3" fill="none" stroke="#141210" stroke-width="2"/>
+          <!-- worek na głowie: splot, sznur na szyi, zszyte usta -->
+          <ellipse cx="150" cy="70" rx="27" ry="31" fill="#7a6648"/>
+          <g stroke="#5e4c34" stroke-width=".9" opacity=".75"><path d="M126 54 H174 M124 62 H176 M124 70 H176 M125 78 H175 M128 86 H172 M132 94 H168"/><path d="M134 42 V100 M142 40 V102 M150 39 V102 M158 40 V102 M166 42 V100"/></g>
+          <path d="M126 96 Q150 104 174 96 L172 102 Q150 110 128 102Z" fill="#4a3a26"/>
+          <path d="M163 103 q6 10 2 22 q-3 6 1 12" fill="none" stroke="#4a3a26" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="161" cy="102" r="3.5" fill="#3d2f1e"/>
+          <g class="hat" transform="translate(150 42) rotate(10) scale(0.9)"><path d="M-12 0 L0 -30 L12 0Z" fill="#e8c45a"/><path d="M-8 -9 L8 -9 M-5 -18 L5 -18" stroke="#c41d22" stroke-width="3"/><path d="M-12 0 L12 0" stroke="#4a8ad4" stroke-width="3"/><circle cx="0" cy="-31" r="4" fill="#e6a0a4"/></g>
+          <circle cx="140" cy="64" r="6.5" fill="#060404"/><circle id="hakEye" cx="140" cy="64" r="2.8" fill="#e8d24a" filter="url(#glow)"/>
+          <path d="M156 60 l8 8 M164 60 l-8 8" stroke="#2a1a10" stroke-width="2" stroke-linecap="round"/>
+          <path d="M134 84 Q150 92 166 84" fill="none" stroke="#2a1a10" stroke-width="2"/>
+          <g stroke="#2a1a10" stroke-width="1.4"><path d="M138 82 v6 M144 85 v6 M150 86 v6 M156 85 v6 M162 82 v6"/></g>
+          <path d="M146 92 q1 6 -1 10" fill="none" stroke="#3a0d0d" stroke-width="1.4" opacity=".8"/>
+        </g>
       </g>
       <g id="figure" style="transform-origin:150px 230px;transition:transform 3s">
-      <path d="M78 230 Q84 170 150 162 Q216 170 222 230Z" fill="#2b2a26"/>
+      <path class="mBody" d="M78 230 Q84 170 150 162 Q216 170 222 230Z" fill="url(#mShirt)"/>
+      <g class="mBody" fill="none" stroke="#1a1916" stroke-width="1.6" opacity=".9"><path d="M104 228 Q108 200 122 184"/><path d="M196 228 Q192 200 178 184"/><path d="M150 176 V228" stroke-dasharray="2 7" stroke="#3a3933"/></g>
+      <path d="M126 166 L150 184 L174 166 Q162 162 150 162 Q138 162 126 166Z" fill="#1d1c19"/>
+      <path d="M86 196 Q96 176 118 168" fill="none" stroke="#3d3c36" stroke-width="2" opacity=".7"/><path d="M214 196 Q204 176 182 168" fill="none" stroke="#3d3c36" stroke-width="2" opacity=".7"/>
       <!-- plakietka biurowa na koszulce -->
       <g transform="rotate(-4 176 196)">
         <rect x="174" y="181" width="3" height="5" fill="#9a9a90"/>
@@ -238,9 +260,18 @@ body.hats .hat{display:inline}
         <text x="177" y="190.6" text-anchor="middle" fill="#fff" font-family="VT323,monospace" font-size="5.5" textLength="34" lengthAdjust="spacingAndGlyphs">CZEŚĆ, JESTEM</text>
         <text x="177" y="202.5" text-anchor="middle" fill="#1a1a1a" font-family="VT323,monospace" font-size="9" textLength="42" lengthAdjust="spacingAndGlyphs">Mortadelon</text>
       </g>
-      <path d="M134 150 h32 v18 h-32z" fill="#5d5c4c"/>
+      <path d="M132 148 Q134 160 130 170 L170 170 Q166 160 168 148Z" fill="#5d5c4c"/>
+      <path d="M140 152 Q141 162 138 170 M160 152 Q159 162 162 170" fill="none" stroke="#45443a" stroke-width="1.6"/>
       <g id="head" style="transform-origin:150px 165px;transition:transform 1.5s">
+        <path d="M113 104 Q104 100 105 114 Q106 126 115 124Z" fill="url(#skin)"/><path d="M187 104 Q196 100 195 114 Q194 126 185 124Z" fill="url(#skin)"/>
+        <path d="M109 108 Q108 114 111 119 M191 108 Q192 114 189 119" fill="none" stroke="#4d4c40" stroke-width="1.2"/>
         <ellipse cx="150" cy="112" rx="38" ry="46" fill="url(#skin)"/>
+        <ellipse cx="150" cy="112" rx="38" ry="46" fill="url(#mShade)"/>
+        <path d="M124 96 Q135 90 145 96 M155 96 Q165 90 176 96" fill="none" stroke="#56554a" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M122 124 Q128 132 136 130 M178 124 Q172 132 164 130" fill="none" stroke="#5a5a4c" stroke-width="1.4" opacity=".8"/>
+        <path d="M147 116 l-1.5 4 M153 116 l1.5 4" stroke="#2e2d26" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M134 76 Q150 72 166 76 M138 82 Q150 79 162 82" fill="none" stroke="#7d7c68" stroke-width=".9" opacity=".7"/>
+        <path d="M140 146 Q150 152 160 146" fill="none" stroke="#4d4c40" stroke-width="1.4" opacity=".8"/>
         <g id="hollow" opacity="0" fill="#26261c"><ellipse cx="123" cy="128" rx="8" ry="13"/><ellipse cx="177" cy="128" rx="8" ry="13"/><ellipse cx="135" cy="93" rx="14" ry="5"/><ellipse cx="165" cy="93" rx="14" ry="5"/></g>
         <g id="veins" opacity="0" fill="none" stroke="#7a2626" stroke-width="1.3"><path d="M117 90 q6 6 2 14 q-3 6 3 12"/><path d="M183 88 q-5 7 -1 13 q3 7 -4 13"/><path d="M150 68 q-4 8 2 14"/></g>
         <ellipse id="s1" cx="135" cy="106" rx="9" ry="11" fill="#0a0909"/><ellipse id="s2" cx="165" cy="106" rx="9" ry="11" fill="#0a0909"/>
@@ -253,7 +284,8 @@ body.hats .hat{display:inline}
       </g>
       <rect x="0" y="222" width="300" height="78" fill="#3a2a1e"/>
       <rect x="0" y="222" width="300" height="5" fill="#5a4330"/>
-      <ellipse cx="96" cy="230" rx="18" ry="7" fill="#8a8872"/><ellipse cx="204" cy="230" rx="18" ry="7" fill="#8a8872"/>
+      <g class="mHand" data-x="96"><path d="M80 233 Q78 226 86 224 Q98 222 112 226 Q116 230 112 234 Q98 237 84 236Z" fill="#8a8872"/><path d="M94 224 q2 -5 6 -1 M101 224 q2 -5 6 0 M108 226 q3 -4 5 1" fill="none" stroke="#6d6c5a" stroke-width="1.6"/><path d="M84 230 Q90 228 96 230" fill="none" stroke="#6d6c5a" stroke-width="1"/></g>
+      <g class="mHand" data-x="204"><path d="M220 233 Q222 226 214 224 Q202 222 188 226 Q184 230 188 234 Q202 237 216 236Z" fill="#8a8872"/><path d="M206 224 q-2 -5 -6 -1 M199 224 q-2 -5 -6 0 M192 226 q-3 -4 -5 1" fill="none" stroke="#6d6c5a" stroke-width="1.6"/><path d="M216 230 Q210 228 204 230" fill="none" stroke="#6d6c5a" stroke-width="1"/></g>
       <ellipse cx="150" cy="256" rx="54" ry="16" fill="#cfcabd"/><ellipse cx="150" cy="254" rx="42" ry="11" fill="#e8e3d6"/>
       <g id="slices"></g>
       <!-- tryb trudny: wiatrak na stole, szumi i zagłusza dźwięki -->
@@ -336,10 +368,13 @@ body.hats .hat{display:inline}
       <!-- wyłamana kratka wentylacyjna na pierwszym planie -->
       <path d="M0 0 H300 V300 H0 Z M16 16 V284 H284 V16 Z" fill="#2b2621" fill-rule="evenodd"/>
       <path d="M16 16 H284 V284 H16 Z" fill="none" stroke="#14110f" stroke-width="3"/>
+      <path d="M0 0 H300 L284 16 H16 Z" fill="#4a423a"/><path d="M0 0 V300 L16 284 V16 Z" fill="#3a332c"/><path d="M300 0 V300 L284 284 V16 Z" fill="#221e1a"/><path d="M0 300 H300 L284 284 H16 Z" fill="#1a1714"/>
+      <path d="M16 16 H284 M16 16 V284" stroke="#0a0807" stroke-width="2"/>
       <g fill="#4a433b"><circle cx="9" cy="9" r="3"/><circle cx="291" cy="9" r="3"/><circle cx="9" cy="291" r="3"/><circle cx="291" cy="291" r="3"/></g>
-      <g stroke="#3d3731" stroke-width="7" stroke-linecap="square">
-        <path d="M16 34 L128 42"/><path d="M16 54 L96 74"/><path d="M16 74 L60 104"/>
-        <path d="M284 262 L230 270"/><path d="M284 244 L250 236"/>
+      <g stroke-linecap="square">
+        <g stroke="#0c0a09" stroke-width="7" transform="translate(2 4)" opacity=".7"><path d="M16 34 L128 42"/><path d="M16 54 L96 74"/><path d="M16 74 L60 104"/><path d="M284 262 L230 270"/><path d="M284 244 L250 236"/></g>
+        <g stroke="#3d3731" stroke-width="7"><path d="M16 34 L128 42"/><path d="M16 54 L96 74"/><path d="M16 74 L60 104"/><path d="M284 262 L230 270"/><path d="M284 244 L250 236"/></g>
+        <g stroke="#6a6156" stroke-width="1.5"><path d="M16 31 L128 39"/><path d="M16 51 L96 71"/><path d="M16 71 L60 101"/><path d="M284 259 L230 267"/><path d="M284 241 L250 233"/></g>
       </g>
       <g class="breaker" id="brkVent" display="none" transform="translate(232 120)">
         <rect x="-10" y="-14" width="56" height="76" fill="transparent"/>
@@ -483,6 +518,10 @@ body.hats .hat{display:inline}
 .cutWrap{width:min(92vw,560px);display:flex;flex-direction:column;align-items:center;gap:10px}
 .cutStage{width:min(92vw,62vh,560px);aspect-ratio:1;position:relative;overflow:hidden;transition:transform 3s ease-in,filter 1.5s,opacity .3s}
 .cutStage svg,.cutStage canvas{width:100%;height:100%;display:block}
+.cutStage::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0003 2px 3px),radial-gradient(ellipse at 50% 45%,#0000 55%,#000b 100%);mix-blend-mode:multiply;animation:cutFlicker 3.2s steps(1) infinite}
+@keyframes cutFlicker{0%,100%{opacity:1}47%{opacity:.85}48%{opacity:1}73%{opacity:.92}}
+.cutOverlay::before{content:"";position:fixed;inset:-50%;pointer-events:none;z-index:9002;opacity:.07;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:3px 3px;animation:cutGrain .4s steps(4) infinite}
+@keyframes cutGrain{0%{transform:translate(0,0)}25%{transform:translate(-2%,1%)}50%{transform:translate(1%,-2%)}75%{transform:translate(2%,2%)}}
 .cutPixel{image-rendering:pixelated}
 .cutStage.dawn{filter:sepia(.5) brightness(1.15) hue-rotate(-15deg)}
 .cutStage.blackout{filter:brightness(0)}
@@ -509,6 +548,10 @@ body.hats .hat{display:inline}
 @keyframes perfGlow{50%{opacity:.6}}
 .ach-counter.done{color:var(--gold)}
 .slotbtn small .pc{color:var(--gold)}
+.mBody{transform-origin:150px 230px;animation:mBreath 4.2s ease-in-out infinite}
+.hakSway{transform-origin:150px 4px;animation:hakSway 3.6s ease-in-out infinite}
+@keyframes hakSway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
+@keyframes mBreath{50%{transform:scaleY(1.018) scaleX(1.006)}}
 .hcap{margin:0 0 6px;text-align:center;color:var(--dim);font-size:16px}
 .hmock{display:flex;gap:6px;padding:10px;width:100%;box-sizing:border-box;flex-wrap:wrap;justify-content:center}
 .hmock .lamp{flex:1;min-width:110px;pointer-events:none}
@@ -1393,39 +1436,82 @@ $('slices').innerHTML = [[132,250],[150,247],[168,251]].map(([x,y]) =>
   `<ellipse cx="${x}" cy="${y}" rx="15" ry="7" fill="#e6a0a4" stroke="#b9767a"/>
    <circle cx="${x-5}" cy="${y-1}" r="1.5" fill="#fbe9e6"/><circle cx="${x+4}" cy="${y+2}" r="1.2" fill="#fbe9e6"/>`).join('');
 
-$('ribs').innerHTML = Array.from({length:6}, (_,i) => {
-  const sz = 300 * Math.pow(0.7, i + 1), a = 150 - sz/2, b = 150 + sz/2;
-  if (sz < 52) return '';
-  const w = (3.2 - i*0.45).toFixed(2), r = (2.2 - i*0.3).toFixed(2);
-  return `<rect x="${a}" y="${a}" width="${sz}" height="${sz}" fill="none" stroke="#3c362f" stroke-width="${w}"/>` +
-    [[a,a],[b,a],[a,b],[b,b],[150,a],[150,b],[a,150],[b,150]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#554d44"/>`).join('');
-}).join('');
+// Szyb w 3D: blaszane panele w perspektywie, kołnierze z fazą, nity z odblaskiem, mgła w głębi
+$('ribs').innerHTML = (() => {
+  const C = 150, rings = [];
+  for (let k = 0, sz = 300; sz > 34; k++, sz *= 0.76) rings.push(sz / 2);
+  const shade = (hex, f) => { const n = parseInt(hex.slice(1), 16), c = s => Math.round(((n >> s) & 255) * f); return `rgb(${c(16)},${c(8)},${c(0)})`; };
+  const walls = {T: '#4a443b', B: '#2c2822', L: '#3e3932', R: '#35302a'};
+  let out = '';
+  for (let k = 0; k < rings.length - 1; k++){
+    const a = rings[k], b = rings[k+1], fog = Math.max(0.12, 1 - k * 0.17), alt = k % 2 ? 0.88 : 1;
+    const quad = (pts, col) => `<path d="M${pts.map(p => p.join(' ')).join(' L')}Z" fill="${shade(col, fog * alt)}"/>`;
+    out += quad([[C-a,C-a],[C+a,C-a],[C+b,C-b],[C-b,C-b]], walls.T);
+    out += quad([[C-a,C+a],[C+a,C+a],[C+b,C+b],[C-b,C+b]], walls.B);
+    out += quad([[C-a,C-a],[C-b,C-b],[C-b,C+b],[C-a,C+a]], walls.L);
+    out += quad([[C+a,C-a],[C+b,C-b],[C+b,C+b],[C+a,C+a]], walls.R);
+  }
+  // podłużne spoiny zbiegające się w głębi
+  const end = rings[rings.length - 1];
+  for (const t of [-0.5, 0, 0.5]){
+    const o = rings[0], e = end;
+    out += `<path d="M${C+t*o} ${C-o} L${C+t*e} ${C-e} M${C+t*o} ${C+o} L${C+t*e} ${C+e} M${C-o} ${C+t*o} L${C-e} ${C+t*e} M${C+o} ${C+t*o} L${C+e} ${C+t*e}" stroke="#16130f" stroke-width="1.2" opacity=".7"/>`;
+  }
+  // kołnierze: jasna górna krawędź + ciemny cień = wrażenie wypukłości
+  rings.slice(1).forEach((r, k) => {
+    const fog = Math.max(0.15, 1 - k * 0.17), w = Math.max(0.8, 3.4 - k * 0.5);
+    out += `<rect x="${C-r}" y="${C-r}" width="${2*r}" height="${2*r}" fill="none" stroke="${shade('#7a7064', fog)}" stroke-width="${w}"/>`;
+    out += `<rect x="${C-r+w}" y="${C-r+w}" width="${2*r-2*w}" height="${2*r-2*w}" fill="none" stroke="#0b0908" stroke-width="${(w*0.7).toFixed(2)}" opacity=".8"/>`;
+    const rr = Math.max(0.7, 2.4 - k * 0.35);
+    for (const [x, y] of [[C-r,C-r],[C+r,C-r],[C-r,C+r],[C+r,C+r],[C,C-r],[C,C+r],[C-r,C],[C+r,C]])
+      out += `<circle cx="${x}" cy="${y}" r="${rr}" fill="${shade('#6e655a', fog)}"/><circle cx="${x-rr*0.3}" cy="${y-rr*0.3}" r="${rr*0.4}" fill="${shade('#cfc3b0', fog)}"/>`;
+  });
+  // brud i rdza na dnie szybu
+  out += `<g opacity=".55"><ellipse cx="120" cy="262" rx="40" ry="8" fill="#1a120c"/><ellipse cx="196" cy="226" rx="18" ry="4" fill="#3a2414"/><path d="M60 286 Q120 270 150 240" stroke="#2a1a10" stroke-width="3" fill="none" opacity=".6"/></g>`;
+  // światło z kamery: jaśniej z przodu, ciemno w głębi
+  out += `<radialGradient id="vLight" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#000" stop-opacity=".85"/><stop offset=".35" stop-color="#000" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><rect width="300" height="300" fill="url(#vLight)"/>`;
+  return out;
+})();
 
 // Zjadacz: pełznie na czworakach, długie pajęcze ręce, zwisające włosy
 // i pęknięta porcelanowa maska z wyrzeźbionym uśmiechem. Przez otwory w masce świecą czerwone oczy.
 // lit = oświetlony latarką (na ułamek sekundy widać go całego).
 function eaterSVG(cx, cy, sc, lit, hands){
-  const skin = lit ? '#8f8a7c' : '#191313', hair = lit ? '#2a2420' : '#070505';
+  const skin = lit ? '#8f8a7c' : '#191313', skinD = lit ? '#5f5a50' : '#0e0a0a', hair = lit ? '#2a2420' : '#070505';
   const mask = lit ? '#f4efe2' : '#cfc8b6', crack = '#3a2e28', edge = lit ? '#fff' : '#5a2626';
-  const arm = (dir) => `<path d="M${dir*22} 24 Q${dir*64} -26 ${dir*92} 58" fill="none" stroke="${skin}" stroke-width="9" stroke-linecap="round"/>
-    <path d="M${dir*22} 24 Q${dir*64} -26 ${dir*92} 58" fill="none" stroke="${edge}" stroke-width="1" opacity=".6"/>
-    ${[-10,-3,4,11].map(f => `<path d="M${dir*92} 58 q${dir*(f*0.6)} 10 ${dir*(f+4)} 22" fill="none" stroke="${skin}" stroke-width="3" stroke-linecap="round"/>`).join('')}`;
+  const tt = Date.now(), tilt = lit ? Math.sin(tt / 420) * 4 : 0, breath = 1 + Math.sin(tt / 300) * 0.015;
+  // ręka: ramię, łokieć, przedramię i długie palce z pazurami
+  const arm = (dir) => `<path d="M${dir*20} 22 Q${dir*46} -4 ${dir*62} -16" fill="none" stroke="${skin}" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="${dir*62}" cy="-16" r="5" fill="${skinD}"/>
+    <path d="M${dir*62} -16 Q${dir*84} 8 ${dir*92} 58" fill="none" stroke="${skin}" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M${dir*20} 22 Q${dir*46} -4 ${dir*62} -16 Q${dir*84} 8 ${dir*92} 58" fill="none" stroke="${edge}" stroke-width=".9" opacity=".5"/>
+    ${[-10,-3,4,11].map(f => `<path d="M${dir*92} 58 q${dir*(f*0.6)} 10 ${dir*(f+4)} 22" fill="none" stroke="${skin}" stroke-width="3" stroke-linecap="round"/><path d="M${dir*(92+f+4)} 80 l${dir*1.5} 4" stroke="#d8d0be" stroke-width="1.6" stroke-linecap="round"/>`).join('')}`;
   let h = `<g transform="translate(${cx} ${cy}) scale(${sc})">
+    <defs><radialGradient id="${lit ? 'eMaskL' : 'eMaskD'}" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="${mask}"/><stop offset=".75" stop-color="${lit ? '#d9d1bf' : '#a9a294'}"/><stop offset="1" stop-color="${lit ? '#9d9483' : '#6c665c'}"/></radialGradient></defs>
     ${arm(-1)}${arm(1)}
-    <ellipse cx="0" cy="40" rx="30" ry="22" fill="${skin}" stroke="${edge}" stroke-width="1.5"/>
-    <path d="M-27 -14 Q-24 -40 0 -40 Q24 -40 27 -14 Q14 -30 0 -31 Q-14 -30 -27 -14Z" fill="${hair}"/>
-    <ellipse cx="0" cy="-2" rx="25" ry="32" fill="${mask}" stroke="${edge}" stroke-width="1.5"/>
-    <g class="hat" transform="translate(0 -30) rotate(8) scale(0.9)"><path d="M-12 0 L0 -30 L12 0Z" fill="#e8c45a"/><path d="M-8 -9 L8 -9 M-5 -18 L5 -18" stroke="#c41d22" stroke-width="3"/><path d="M-12 0 L12 0" stroke="#4a8ad4" stroke-width="3"/><circle cx="0" cy="-31" r="4" fill="#e6a0a4"/></g>
-    <path d="M-6 -33 L-2 -18 L-9 -8 M14 -24 L8 -12 M-18 10 L-10 16" fill="none" stroke="${crack}" stroke-width="1.3"/>
-    <ellipse cx="-10" cy="-8" rx="6" ry="7.5" fill="#050202"/><ellipse cx="10" cy="-8" rx="6" ry="7.5" fill="#050202"/>
-    <g filter="url(#eGlow)"><circle cx="-10" cy="-7" r="2.6" fill="#ff1f1f"/><circle cx="10" cy="-7" r="2.6" fill="#ff1f1f"/></g>
-    <path d="M-15 12 Q0 26 15 12" fill="none" stroke="#120808" stroke-width="3" stroke-linecap="round"/>
-    ${[-10,-5,0,5,10].map(x => `<path d="M${x} ${15 + (10 - Math.abs(x)) * 0.35} v5" stroke="#120808" stroke-width="1.4"/>`).join('')}
-    ${[-24,-18,-12,12,18,24].map(x => `<path d="M${x} -28 q${x>0?6:-6} 32 ${x>0?3:-3} ${54 + Math.abs(x)}" fill="none" stroke="${hair}" stroke-width="2"/>`).join('')}
+    <g transform="scale(1 ${breath.toFixed(3)})">
+      <path d="M-30 28 Q-34 50 -22 62 L22 62 Q34 50 30 28 Q0 16 -30 28Z" fill="${skin}" stroke="${edge}" stroke-width="1.3"/>
+      <g fill="none" stroke="${skinD}" stroke-width="2"><path d="M-18 36 Q0 32 18 36"/><path d="M-20 44 Q0 40 20 44"/><path d="M-19 52 Q0 48 19 52"/></g>
+      <path d="M-6 18 L-5 30 M6 18 L5 30" stroke="${skin}" stroke-width="7"/>
+    </g>
+    <g transform="rotate(${tilt.toFixed(1)} 0 20)">
+      <path d="M-27 -14 Q-24 -40 0 -40 Q24 -40 27 -14 Q14 -30 0 -31 Q-14 -30 -27 -14Z" fill="${hair}"/>
+      <path d="M0 -34 Q-27 -33 -25 -2 Q-24 22 0 30 Q24 22 25 -2 Q27 -33 0 -34Z" fill="url(#${lit ? 'eMaskL' : 'eMaskD'})" stroke="${edge}" stroke-width="1.4"/>
+      <path d="M17 -26 l6 3 l-2 6 l4 4" fill="none" stroke="${edge}" stroke-width="1" opacity=".7"/>
+      <path d="M-22 4 Q-17 12 -12 8 M22 4 Q17 12 12 8" fill="none" stroke="${lit ? '#b8ae9a' : '#7a7468'}" stroke-width="2"/>
+      <g class="hat" transform="translate(0 -30) rotate(8) scale(0.9)"><path d="M-12 0 L0 -30 L12 0Z" fill="#e8c45a"/><path d="M-8 -9 L8 -9 M-5 -18 L5 -18" stroke="#c41d22" stroke-width="3"/><path d="M-12 0 L12 0" stroke="#4a8ad4" stroke-width="3"/><circle cx="0" cy="-31" r="4" fill="#e6a0a4"/></g>
+      <path d="M-6 -33 L-2 -18 L-9 -8 M14 -24 L8 -12 L11 -4 M-18 10 L-10 16 M-21 -12 l5 4 l-1 6" fill="none" stroke="${crack}" stroke-width="1.3"/>
+      <ellipse cx="-10" cy="-8" rx="6.2" ry="7.8" fill="#050202"/><ellipse cx="10" cy="-8" rx="6.2" ry="7.8" fill="#050202"/>
+      <path d="M-12 0 q-1 8 1 14 M12 0 q1 6 -1 11" fill="none" stroke="#120606" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+      <g filter="url(#eGlow)"><circle cx="-10" cy="-7" r="2.6" fill="#ff1f1f"/><circle cx="10" cy="-7" r="2.6" fill="#ff1f1f"/></g>
+      <path d="M-15 12 Q0 26 15 12" fill="none" stroke="#120808" stroke-width="3" stroke-linecap="round"/>
+      ${[-10,-5,0,5,10].map(x => `<path d="M${x} ${15 + (10 - Math.abs(x)) * 0.35} v5" stroke="#120808" stroke-width="1.4"/>`).join('')}
+      ${[-25,-21,-17,-13,13,17,21,25].map((x, i) => `<path d="M${x} -28 q${x>0?6:-6} ${30 + (i%3)*6} ${x>0?3:-3} ${50 + Math.abs(x) + (i%2)*10}" fill="none" stroke="${hair}" stroke-width="${i%2 ? 1.5 : 2.2}"/>`).join('')}
+    </g>
   </g>`;
   if (hands){   // długie palce zaciśnięte na krawędzi kratki
     const hand = (x, flip) => `<g transform="translate(${x} 236) scale(${flip} 1)" fill="none" stroke="${skin}" stroke-linecap="round">
-      <path d="M-30 30 Q-10 10 0 0" stroke-width="8"/>${[-9,-3,3,9].map(f => `<path d="M0 0 Q${f} -26 ${f*1.6+6} -48" stroke-width="3.2"/>`).join('')}</g>`;
+      <path d="M-30 30 Q-10 10 0 0" stroke-width="8"/>${[-9,-3,3,9].map(f => `<path d="M0 0 Q${f} -26 ${f*1.6+6} -48" stroke-width="3.2"/><path d="M${f*1.6+6} -48 l${f>0?2:-2} -4" stroke="#d8d0be" stroke-width="1.8"/>`).join('')}</g>`;
     h += hand(34, 1) + hand(266, -1);
   }
   return h;
@@ -3249,7 +3335,7 @@ function cutCalm(R){   // w cutscenkach twarz bez śladów głodu (bez żyłek, 
   const h = R.get('head'); if (h) h.style.transform = '';
   const fb = R.get('fanBlades'); if (fb){ fb.classList.remove('spin', 'boost'); fb.style.transformOrigin = '252px 176px'; }   // wiatrak stoi na stole, ale wyłączony (kopia kręciła się wokół złego punktu)
 }
-function cutShow(svg){ const st = $('cutStage'); st.innerHTML = ''; st.className = 'cutStage'; if (svg) st.appendChild(svg); }
+function cutShow(svg){ const st = $('cutStage'); st.innerHTML = ''; st.className = 'cutStage'; if (svg){ svg.style.opacity = 0; st.appendChild(svg); requestAnimationFrame(() => requestAnimationFrame(() => { svg.style.transition = 'opacity .7s, transform 3s ease-in'; svg.style.opacity = 1; })); } }   // płynne przejście między ujęciami
 function cutText(t, cls){ const el = $('cutText'); el.className = 'cutText' + (cls ? ' ' + cls : ''); el.textContent = ''; let i = 0;
   clearInterval(cut.typer); cut.typer = setInterval(() => { el.textContent = t.slice(0, ++i); if (i % 3 === 0) tone(900 + Math.random()*200, .02, .03); if (i >= t.length) clearInterval(cut.typer); }, 38); }
 function cutClock(t){ const el = $('cutClock'); el.hidden = !t; el.textContent = t || ''; }
@@ -3384,7 +3470,7 @@ function cutPOV(){
   return {svg, view: svg.querySelector('.povView'), door: svg.querySelector('.povDoor'), kid: svg.querySelector('.povKid'), hands: [...svg.querySelectorAll('.povHand')]};
 }
 function cutHands(R, how){   // dłonie Mortadelona leżą na stole poza jego postacią — ruszamy je razem z nim
-  const hands = [...R.svg.querySelectorAll('ellipse')].filter(e => e.getAttribute('cy') === '230' && (e.getAttribute('cx') === '96' || e.getAttribute('cx') === '204'));
+  const hands = [...R.svg.querySelectorAll('.mHand')];
   for (const h of hands){
     if (how === 'up'){ h.style.transition = 'transform 2.4s ease-in-out, opacity 2.4s'; h.style.transform = 'translateY(-34px)'; h.style.opacity = 0; }
     if (how === 'hide'){ h.style.transition = 'none'; h.style.opacity = 0; }
