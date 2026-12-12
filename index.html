@@ -452,6 +452,10 @@ body.hats .hat{display:inline}
 .cardRow span{color:var(--dim);font-size:18px}
 .menu .btn{width:100%;flex:none}
 .menu .cloud{text-align:center}
+#fbSlots{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.slotbtn{display:flex;justify-content:space-between;align-items:center;width:100%;background:#0d0c0b;border:1px solid #2f2926;color:var(--ink);padding:8px 12px;font:inherit;font-size:19px;min-height:44px;cursor:pointer;text-align:left}
+.slotbtn.on{border-color:var(--gold);color:var(--gold)}
+.slotbtn small{color:var(--dim);font-size:16px}
 .item:disabled{opacity:.35;cursor:not-allowed}
 .item:not(:disabled):hover{border-color:var(--red)}
 .item.afford{border-color:#3d6a3a}
@@ -611,6 +615,12 @@ body.hats .hat{display:inline}
     <p class="muted" style="text-align:center;margin:0">Wenty, drzwi, wiatrak i potwory słychać zawsze — reguluje je tylko głośność ogólna.</p>
     <button class="btn" id="btnCloud">zapisz w chmurze</button>
     <p class="cloud" id="cloud">chmura: łączę...</p>
+    <div id="fbBox" hidden>
+      <button class="btn" id="fbLogin">zaloguj przez Google — 3 sloty w chmurze</button>
+      <div id="fbSlots" hidden></div>
+      <button class="btn" id="fbLogout" hidden>wyloguj</button>
+      <p class="cloud" id="fbStatus">bez logowania: 1 zapis na tym urządzeniu</p>
+    </div>
     <button class="btn danger" id="btnHard" hidden>tryb trudny</button>
     <button class="btn danger" id="btnEndless" hidden>tryb nieskończony</button>
     <div id="secretOpts" hidden>
@@ -2411,6 +2421,98 @@ setInterval(() => { if (!document.hidden) cloudSave(); }, 30000);   // co 30 s
 document.addEventListener('visibilitychange', () => { if (document.hidden) cloudSave(); });
 $('btnCloud').addEventListener('click', () => cloudSave(true));
 
+// ===== 18b. GOOGLE + 3 SLOTY (tylko wersja na stronie galaxymb.github.io) =====
+// Bez logowania: 1 zapis w urządzeniu. Po zalogowaniu przez Google: 3 sloty w chmurze (Firebase).
+const FB_ON = /(^|\.)galaxymb\.github\.io$/.test(location.hostname) || location.hostname === 'localhost';
+const FB_CONFIG = {apiKey:"AIzaSyC1K5TSsY2Qp31sbUr3XKHrvkd59DuufhM", authDomain:"mortadela-b72ed.firebaseapp.com", projectId:"mortadela-b72ed", storageBucket:"mortadela-b72ed.firebasestorage.app", messagingSenderId:"108975517193", appId:"1:108975517193:web:2665668b61aed487b8d2d8"};
+const fb = {auth:null, db:null, user:null, lib:null, slots:{1:null,2:null,3:null}, active:0, ready:false, busy:false};
+function fbStatus(t, bad){ const el = $('fbStatus'); el.textContent = t; el.classList.toggle('bad', !!bad); }
+function slotLabel(sv){
+  if (!sv) return 'pusty — nowa gra';
+  const mode = sv.endless ? 'nieskończony' : (sv.hard ? 'trudny, noc ' : 'noc ') + (sv.endless ? '' : (sv.night || 1));
+  return mode + ' · ' + fmtShort(sv.fed || 0) + ' plastrów';
+}
+function renderSlots(){
+  const box = $('fbSlots');
+  box.hidden = !fb.user; $('fbLogout').hidden = !fb.user; $('fbLogin').hidden = !!fb.user;
+  if (!fb.user) return;
+  box.innerHTML = [1,2,3].map(n => `<button class="slotbtn${fb.active === n ? ' on' : ''}" data-slot="${n}">
+    <span>SLOT ${n}${fb.active === n ? ' ◄ grasz' : ''}</span><small>${slotLabel(fb.slots[n])}</small></button>`).join('');
+  box.querySelectorAll('.slotbtn').forEach(b => b.addEventListener('click', () => switchSlot(+b.dataset.slot)));
+}
+const slotRef = n => fb.lib.fs.doc(fb.db, 'users', fb.user.uid, 'slots', 's' + n);
+async function fbSaveSlot(manual){
+  if (!fb.ready || !fb.active || fb.busy) return;
+  fb.busy = true;
+  try {
+    const copy = JSON.parse(JSON.stringify(state));
+    await fb.lib.fs.setDoc(slotRef(fb.active), {save: JSON.stringify(copy), savedAt: Date.now(), progress: progressOf(copy)});
+    fb.slots[fb.active] = copy;
+    fbStatus('slot ' + fb.active + ' zapisany o ' + new Date().toLocaleTimeString('pl-PL', {hour:'2-digit', minute:'2-digit'}));
+    if (manual) toast('Zapisano w chmurze', 'success');
+    renderSlots();
+  } catch(e){ fbStatus('nie udało się zapisać w chmurze', true); }
+  fb.busy = false;
+}
+async function switchSlot(n){
+  if (!fb.ready || n === fb.active || fb.busy) return;
+  await fbSaveSlot();                              // najpierw zapisz obecny slot — nic nie przepada
+  fb.active = n;
+  try { localStorage.setItem('mortadela-slot-' + fb.user.uid, String(n)); } catch(e) {}
+  if (fb.slots[n]) { applySave(fb.slots[n]); toast('Wczytano slot ' + n, 'gold'); }
+  else { const keep = {muted: state.muted, vol: state.vol, critSnd: state.critSnd}; state = Object.assign(defaultState(), keep); state.seenHelp = true; applySave(state); applyNightStart(); toast('Slot ' + n + ': nowa gra', 'gold'); fbSaveSlot(); }
+  renderSlots();
+}
+async function fbAfterLogin(user){
+  fb.user = user; fb.ready = false;
+  fbStatus('wczytuję sloty...');
+  try {
+    for (const n of [1,2,3]){
+      const snap = await fb.lib.fs.getDoc(slotRef(n));
+      fb.slots[n] = null;
+      if (snap.exists()){ try { fb.slots[n] = JSON.parse(snap.data().save); } catch(e) {} }
+    }
+    let last = 0; try { last = +localStorage.getItem('mortadela-slot-' + user.uid) || 0; } catch(e) {}
+    fb.ready = true;
+    if (!fb.slots[1] && !fb.slots[2] && !fb.slots[3]){
+      fb.active = 1; await fbSaveSlot();          // pierwsze logowanie: zapis z urządzenia trafia do slotu 1
+      toast('Twój zapis trafił do slotu 1', 'gold');
+    } else {
+      fb.active = last >= 1 && last <= 3 ? last : [1,2,3].find(n => fb.slots[n]);
+      if (fb.slots[fb.active]) applySave(fb.slots[fb.active]);
+      toast('Wczytano slot ' + fb.active, 'gold');
+    }
+    try { localStorage.setItem('mortadela-slot-' + user.uid, String(fb.active)); } catch(e) {}
+    fbStatus('zalogowano: ' + (user.displayName || 'gracz') + ' · slot ' + fb.active);
+  } catch(e){ fbStatus('błąd chmury — spróbuj odświeżyć', true); }
+  renderSlots();
+}
+async function fbInit(){
+  if (!FB_ON) return;
+  $('fbBox').hidden = false; $('btnCloud').hidden = true; $('cloud').hidden = true;
+  try {
+    const V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+    const [app, auth, fs] = await Promise.all([import(V + 'firebase-app.js'), import(V + 'firebase-auth.js'), import(V + 'firebase-firestore.js')]);
+    fb.lib = {app, auth, fs};
+    const a = app.initializeApp(FB_CONFIG);
+    fb.auth = auth.getAuth(a); fb.db = fs.getFirestore(a);
+    auth.onAuthStateChanged(fb.auth, u => { if (u) fbAfterLogin(u); else { fb.user = null; fb.ready = false; fb.active = 0; fbStatus('bez logowania: 1 zapis na tym urządzeniu'); renderSlots(); } });
+    auth.getRedirectResult(fb.auth).catch(() => {});
+  } catch(e){ fbStatus('logowanie niedostępne (brak internetu?)', true); $('fbLogin').disabled = true; }
+}
+$('fbLogin').addEventListener('click', async () => {
+  if (!fb.auth) return;
+  const A = fb.lib.auth, prov = new A.GoogleAuthProvider();
+  try { await A.signInWithPopup(fb.auth, prov); }
+  catch(e){
+    if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) A.signInWithRedirect(fb.auth, prov);
+    else if (!(e && e.code === 'auth/popup-closed-by-user')) fbStatus('nie udało się zalogować', true);
+  }
+});
+$('fbLogout').addEventListener('click', async () => { await fbSaveSlot(); fb.lib.auth.signOut(fb.auth); toast('Wylogowano. Grasz na zapisie z urządzenia.', 'gold'); });
+setInterval(() => { if (!document.hidden) fbSaveSlot(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) fbSaveSlot(); });
+
 // ===== 19. INICJALIZACJA =====
 applyNightStart();
 render();
@@ -2433,7 +2535,7 @@ if (!state.seenHelp){
 }
 checkAchievements();
 save();
-cloudInit();
+if (FB_ON) fbInit(); else cloudInit();
 }
 </script>
 <script>
